@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useDialog } from '../utils/dialog.js';
 
 export interface ModalProps {
   /** Whether the modal is currently open */
@@ -24,6 +25,8 @@ export interface ModalProps {
   closeOnBackdrop?: boolean;
   /** Whether to render the default tactical close button (default: true) */
   showCloseButton?: boolean;
+  /** Accessible name of the close button */
+  closeLabel?: string;
   /** Max width tier: sm (420px), md (560px default), lg (840px), full */
   size?: 'sm' | 'md' | 'lg' | 'full';
   /** Optional DOM container to portal the modal into (defaults to document.body) */
@@ -40,15 +43,6 @@ const SIZE_WIDTHS: Record<'sm' | 'md' | 'lg' | 'full', string> = {
   lg: 'min(840px, calc(100vw - 32px))',
   full: 'min(1180px, calc(100vw - 32px))',
 };
-
-const FOCUSABLE_SELECTORS = [
-  'button:not([disabled])',
-  '[href]',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-].join(', ');
 
 /**
  * Tactical Modal Dialog component (`.ris-modal`).
@@ -71,6 +65,7 @@ export const Modal: React.FC<ModalProps> = ({
   closeOnEsc = true,
   closeOnBackdrop = true,
   showCloseButton = true,
+  closeLabel = 'Close dialog',
   size = 'md',
   portalContainer,
   className = '',
@@ -79,83 +74,12 @@ export const Modal: React.FC<ModalProps> = ({
   const [mounted, setMounted] = useState(false);
   const [isDismissing, setIsDismissing] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
-  const previousActiveElement = useRef<HTMLElement | null>(null);
   const generatedId = useId();
   const titleId = `${generatedId}-title`;
 
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  // Handle open/close side effects (focus restoration, body scroll lock)
-  useEffect(() => {
-    if (!open) return;
-
-    previousActiveElement.current = document.activeElement as HTMLElement | null;
-
-    // Body scroll lock
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    // Focus first interactive element inside modal
-    const timer = setTimeout(() => {
-      if (!modalRef.current) return;
-      const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTORS);
-      if (focusableElements.length > 0) {
-        focusableElements[0]?.focus();
-      } else {
-        modalRef.current.focus();
-      }
-    }, 50);
-
-    return () => {
-      clearTimeout(timer);
-      document.body.style.overflow = originalOverflow;
-      if (previousActiveElement.current && typeof previousActiveElement.current.focus === 'function') {
-        previousActiveElement.current.focus();
-      }
-    };
-  }, [open]);
-
-  // Focus trap + ESC listener
-  useEffect(() => {
-    if (!open) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (closeOnEsc && e.key === 'Escape') {
-        e.preventDefault();
-        handleClose();
-        return;
-      }
-
-      if (e.key === 'Tab') {
-        if (!modalRef.current) return;
-        const focusable = Array.from(modalRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTORS));
-        if (focusable.length === 0) {
-          e.preventDefault();
-          return;
-        }
-
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-
-        if (e.shiftKey) {
-          if (document.activeElement === first) {
-            e.preventDefault();
-            last?.focus();
-          }
-        } else {
-          if (document.activeElement === last) {
-            e.preventDefault();
-            first?.focus();
-          }
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, closeOnEsc]);
 
   const handleClose = () => {
     setIsDismissing(true);
@@ -164,6 +88,8 @@ export const Modal: React.FC<ModalProps> = ({
       onClose();
     }, 140);
   };
+
+  useDialog(modalRef, open, closeOnEsc, handleClose);
 
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (closeOnBackdrop && e.target === e.currentTarget) {
@@ -240,17 +166,8 @@ export const Modal: React.FC<ModalProps> = ({
                 <button
                   type="button"
                   onClick={handleClose}
-                  aria-label="Close dialog"
+                  aria-label={closeLabel}
                   className="ris-btn ris-btn--ghost ris-btn--icon ris-btn--sm"
-                  style={{
-                    width: 28,
-                    height: 28,
-                    minHeight: 28,
-                    padding: 0,
-                    lineHeight: 1,
-                    fontSize: 14,
-                    fontFamily: 'var(--ris-font-mono)',
-                  }}
                 >
                   ✕
                 </button>

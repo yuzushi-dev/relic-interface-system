@@ -115,7 +115,6 @@ export const TelemetryPill = forwardRef<HTMLDivElement, TelemetryPillProps>(func
         fontFamily: 'var(--ris-font-mono)',
         fontSize: '11px',
         letterSpacing: '0.04em',
-        clipPath: 'polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px))',
         ...style,
       }}
       {...rest}
@@ -123,7 +122,7 @@ export const TelemetryPill = forwardRef<HTMLDivElement, TelemetryPillProps>(func
       <span
         style={{
           color: 'var(--ris-fg3, #8a96a0)',
-          fontSize: '10px',
+          fontSize: '11px',
           textTransform: 'uppercase',
           borderRight: '1px solid var(--ris-line-faint, rgba(255,255,255,0.08))',
           paddingRight: '6px',
@@ -141,7 +140,7 @@ export const TelemetryPill = forwardRef<HTMLDivElement, TelemetryPillProps>(func
       >
         {value}
         {unit && (
-          <span style={{ fontSize: '9px', color: 'var(--ris-fg3)', marginLeft: '2px' }}>
+          <span style={{ fontSize: '11px', color: 'var(--ris-fg3)', marginLeft: '2px' }}>
             {unit}
           </span>
         )}
@@ -150,7 +149,7 @@ export const TelemetryPill = forwardRef<HTMLDivElement, TelemetryPillProps>(func
       {delta && (
         <span
           style={{
-            fontSize: '10px',
+            fontSize: '11px',
             color:
               delta.direction === 'up'
                 ? 'var(--ris-green, #5fae84)'

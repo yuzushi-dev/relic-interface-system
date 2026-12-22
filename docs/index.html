@@ -20,6 +20,7 @@
 </script>
 <link rel="stylesheet" href="css/ris-tokens.css">
 <link rel="stylesheet" href="css/ris.css">
+<link rel="stylesheet" href="css/ris-advanced.css">
 <link rel="stylesheet" href="css/ris-fx.css">
 <link rel="stylesheet" href="css/ris-skin-cyber.css">
 <style>
@@ -32,14 +33,14 @@
   .spec-col { display: flex; flex-direction: column; gap: 14px; max-width: 420px; }
   .swatch { border: 1px solid var(--ris-line); }
   .swatch .chip { height: 56px; }
-  .swatch .meta { padding: 8px 10px; background: var(--ris-surface-1); font-family: var(--ris-font-mono); font-size: 10px; color: var(--ris-fg3); line-height: 1.5; }
+  .swatch .meta { padding: 8px 10px; background: var(--ris-surface-1); font-family: var(--ris-font-mono); font-size: 11px; color: var(--ris-fg3); line-height: 1.5; }
   .swatch .meta b { color: var(--ris-fg1); display: block; font-weight: 500; }
   .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; min-height: 480px; }
   .icon-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 10px; background: var(--ris-surface-1); border: 1px solid var(--ris-line-faint); color: var(--ris-fg2); }
   .icon-cell:hover { border-color: var(--ris-accent-line); color: var(--ris-accent); }
-  .icon-cell span { font-family: var(--ris-font-mono); font-size: 8.5px; color: var(--ris-fg3); word-break: break-all; text-align: center; }
+  .icon-cell span { font-family: var(--ris-font-mono); font-size: 11px; color: var(--ris-fg3); word-break: break-all; text-align: center; }
   .type-row { display: flex; align-items: baseline; gap: 18px; padding: 10px 0; border-bottom: 1px solid var(--ris-line-faint); }
-  .type-row code { font-family: var(--ris-font-mono); font-size: 10px; color: var(--ris-fg3); width: 110px; flex: 0 0 110px; }
+  .type-row code { font-family: var(--ris-font-mono); font-size: 11px; color: var(--ris-fg3); width: 110px; flex: 0 0 110px; }
 
   /* In-page CLS prevention */
   #swatches { min-height: 84px; }
@@ -48,6 +49,12 @@
 
   @media (max-width: 768px) {
     .spec-shell { padding: 72px 14px 84px; }
+  }
+  @media (max-width: 480px) { .type-row { flex-wrap: wrap; } .type-row > span { min-width: 0; overflow-wrap: anywhere; } }
+  /* Below 768px the page nav gets its own row, so every page stays reachable */
+  @media (max-width: 767px) {
+    .ris-topbar-nav { position: absolute; top: 100%; left: 0; right: 0; padding: 6px 8px; background: var(--ris-surface-1); border-bottom: 1px solid var(--ris-line); }
+    .spec-shell, .lab-shell, .eyewear-shell { padding-top: 112px; }
   }
 </style>
 </head>
@@ -211,7 +218,7 @@
   <span class="spacer"></span>
   <label class="ris-field" style="flex-direction:row;align-items:center;gap:6px;margin:0">
     <span class="ris-label" style="margin:0">Brand</span>
-    <select id="brand" class="ris-select" style="width:110px;padding:4px 24px 4px 8px;font-size:12px;height:28px">
+    <select id="brand" aria-label="Brand" class="ris-select" style="width:110px;padding:4px 24px 4px 8px;font-size:12px;height:28px">
       <optgroup label="Products">
         <option value="relic">Relic</option>
         <option value="biohub">BioHub</option>
@@ -269,7 +276,7 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
       <header class="ris-panel-header" style="background:var(--ris-surface-2);border-bottom:1px solid var(--ris-line);display:flex;align-items:center;justify-content:space-between;padding:10px 16px;flex-wrap:wrap;gap:8px">
         <div style="display:flex;align-items:center;gap:10px">
           <span class="ris-chip ris-chip--accent" style="font-weight:700">RIS PRO SUITE</span>
-          <span class="ris-label" style="letter-spacing:0.08em;color:var(--ris-fg1)">COMMERCIAL PRODUCTION PACKAGES · v2.8</span>
+          <span class="ris-label" style="letter-spacing:0.08em;color:var(--ris-fg1)">COMMERCIAL PRODUCTION PACKAGES · v2.9</span>
         </div>
         <span class="ris-label" style="color:var(--ris-accent)">EARLY-BIRD TIER ACTIVE</span>
       </header>
@@ -282,7 +289,7 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
             <div>
               <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
                 <span class="ris-label" style="font-weight:600;color:var(--ris-fg1)">MICROGRAPHICS VOL. 1</span>
-                <span class="ris-chip ris-chip--cyan">$24 <small style="text-decoration:line-through;opacity:0.7">$34</small></span>
+                <span class="ris-chip ris-chip--cyan">$24 <small style="text-decoration:line-through">$34</small></span>
               </div>
               <p class="ris-small" style="margin:0;color:var(--ris-fg3);font-size:11px">
                 34+ standalone HUD SVGs, 8 React components, dials, reticles, matrices, and zero-reflow CSS animations.
@@ -294,7 +301,7 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
             <div>
               <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
                 <span class="ris-label" style="font-weight:600;color:var(--ris-fg1)">FIGMA STUDIO KIT</span>
-                <span class="ris-chip ris-chip--cyan">$39 <small style="text-decoration:line-through;opacity:0.7">$49</small></span>
+                <span class="ris-chip ris-chip--cyan">$39 <small style="text-decoration:line-through">$49</small></span>
               </div>
               <p class="ris-small" style="margin:0;color:var(--ris-fg3);font-size:11px">
                 Turnkey plugin script (code.js), Tokens Studio DTCG JSON, 60+ button variants, panels, switches, 1440px HUD &amp; 390px Mobile layouts.
@@ -306,7 +313,7 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
             <div>
               <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
                 <span class="ris-label" style="font-weight:600;color:var(--ris-fg1)">NEXT.JS DASHBOARD</span>
-                <span class="ris-chip ris-chip--cyan">$49 <small style="text-decoration:line-through;opacity:0.7">$69</small></span>
+                <span class="ris-chip ris-chip--cyan">$49 <small style="text-decoration:line-through">$69</small></span>
               </div>
               <p class="ris-small" style="margin:0;color:var(--ris-fg3);font-size:11px">
                 Next.js App Router Forensic Dashboard, Docker standalone, live telemetry scrubber &amp; log stream.
@@ -318,7 +325,7 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
             <div>
               <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
                 <span class="ris-label" style="font-weight:700;color:var(--ris-accent)">PRO ALL-ACCESS</span>
-                <span class="ris-chip ris-chip--accent">$99 <small style="text-decoration:line-through;opacity:0.7">$129</small></span>
+                <span class="ris-chip ris-chip--accent">$99 <small style="text-decoration:line-through">$129</small></span>
               </div>
               <p class="ris-small" style="margin:0;color:var(--ris-fg2);font-size:11px">
                 All templates + Figma Studio + React Suite + Jetpack Compose + Tailwind preset + Lifetime v2.x updates.
@@ -378,8 +385,8 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
         <span class="ris-label">Topbar stats · telemetry chrome</span>
         <div class="ris-panel"><div class="ris-panel-body ris-bracket">
           <div class="spec-demo" style="margin-top:0">
-            <span class="ris-stat"><span class="v">98%</span><span class="n">Bus Load</span><span class="ris-segmeter" role="meter" aria-label="Bus Load"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
-            <span class="ris-stat"><span class="v">4ms</span><span class="n">PTT Latency</span><span class="ris-segmeter" role="meter" aria-label="PTT Latency"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span>
+            <span class="ris-stat"><span class="v">98%</span><span class="n">Bus Load</span><span class="ris-segmeter" role="meter" aria-label="Bus Load" aria-valuemin="0" aria-valuemax="100" aria-valuenow="98"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
+            <span class="ris-stat"><span class="v">4ms</span><span class="n">PTT Latency</span><span class="ris-segmeter" role="meter" aria-label="PTT Latency" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span>
           </div>
           <p class="ris-serial" style="margin:14px 0 0" aria-hidden="true"><b>PROTOCOL 6520-A44</b> · TRN_TLCAS_8D0095 · TASK_MANAGER_S011S</p>
           <pre class="ris-hex" aria-hidden="true">0x00 0f 04 0c 10 00 00 00 00 00   00 01 00 00 bf 22 ee dd ee
@@ -390,6 +397,48 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
           <span class="ris-small">↞ binary stream · screen edge rulers · bottom-left ticker</span>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="spec-section" id="control-layers">
+    <h2 class="ris-h2">Noise · Density · Signal</h2>
+    <span class="ris-eyebrow">one attribute each · on &lt;html&gt; or any container · the nearest one wins</span>
+
+    <p class="ris-body" style="max-width:70ch"><strong>Noise</strong> drives decoration only. Text, controls, contrast and reading order are the same at every level.</p>
+    <div class="spec-demo" role="group" aria-label="Noise level">
+      <button class="ris-btn ris-btn--sm" data-noise-set="calm" aria-pressed="false">Calm</button>
+      <button class="ris-btn ris-btn--sm" data-noise-set="tactical" aria-pressed="false">Tactical</button>
+      <button class="ris-btn ris-btn--sm ris-btn--primary" data-noise-set="overdrive" aria-pressed="true">Overdrive</button>
+    </div>
+    <div class="ris-stage" id="noise-stage" data-noise="overdrive" style="padding:28px;border:1px solid var(--ris-line)">
+      <i class="ris-deco ris-deco--scan" aria-hidden="true"></i>
+      <i class="ris-deco ris-deco--slab" aria-hidden="true"></i>
+      <i class="ris-deco ris-deco--ghost" aria-hidden="true">07</i>
+      <i class="ris-deco ris-deco--hazard" aria-hidden="true"></i>
+      <i class="ris-deco ris-deco--tear" aria-hidden="true"></i>
+      <i class="ris-deco ris-deco--barcode" aria-hidden="true"></i>
+      <h3 class="ris-h1" style="margin:14px 0 8px"><span class="ris-offset" data-text="Night session">Night session</span></h3>
+      <p class="ris-body" style="margin:0">Three sensors connected, recording for six hours.</p>
+      <div class="ris-grid ris-grid--3 ris-stagger" style="margin:22px 0">
+        <div class="ris-kpi"><div class="kpi-label">Resting HR</div><div class="kpi-value">54<small>bpm</small></div><div class="kpi-delta">2 bpm below yesterday</div></div>
+        <div class="ris-kpi"><div class="kpi-label">HRV</div><div class="kpi-value">48<small>ms</small></div><div class="kpi-delta">6 ms above yesterday</div></div>
+        <div class="ris-kpi"><div class="kpi-label">Sleep</div><div class="kpi-value">7:24<small>h</small></div><div class="kpi-delta">Stable</div></div>
+      </div>
+      <div class="ris-wrap"><button class="ris-btn ris-btn--primary">Close session</button><button class="ris-btn">Add note</button></div>
+    </div>
+
+    <p class="ris-body" style="max-width:70ch;margin-top:36px"><strong>Signal</strong> shows how far a reading can be trusted. The interference reinforces a state that is always written, with its age.</p>
+    <div class="ris-grid ris-grid--3">
+      <div class="ris-panel" data-signal="live"><div class="ris-panel-head"><span class="ris-label">Heart rate</span><span class="ris-signal-tag">Live</span></div><div class="ris-panel-body"><div class="ris-numeric" style="font-size:44px">62</div><div class="ris-small">Updated 1 second ago</div></div></div>
+      <div class="ris-panel" data-signal="stale"><div class="ris-panel-head"><span class="ris-label">Heart rate</span><span class="ris-signal-tag">Stale</span></div><div class="ris-panel-body"><div class="ris-numeric" style="font-size:44px">62</div><div class="ris-small">Last reading 14 minutes ago</div></div></div>
+      <div class="ris-panel" data-signal="lost"><div class="ris-panel-head"><span class="ris-label">Heart rate</span><span class="ris-signal-tag">Signal lost</span></div><div class="ris-panel-body"><div class="ris-numeric" style="font-size:44px">--</div><div class="ris-small">Sensor missing since 03:12</div></div></div>
+    </div>
+
+    <p class="ris-body" style="max-width:70ch;margin-top:36px"><strong>Density</strong> resizes controls, rows and padding. <code class="ris-kbd">auto</code> picks touch sizes on coarse pointers.</p>
+    <div class="ris-grid ris-grid--3">
+      <div class="ris-stack" data-density="compact"><span class="ris-label">Compact · 28px</span><div class="ris-table-wrap"><table class="ris-table"><thead><tr><th>Metric</th><th class="num">Value</th></tr></thead><tbody><tr><td>Heart rate</td><td class="num">62 bpm</td></tr><tr><td>HRV</td><td class="num">48 ms</td></tr></tbody></table></div><div class="ris-wrap"><button class="ris-btn ris-btn--primary">Export</button><button class="ris-btn">Filter</button></div></div>
+      <div class="ris-stack" data-density="standard"><span class="ris-label">Standard · 36px</span><div class="ris-table-wrap"><table class="ris-table"><thead><tr><th>Metric</th><th class="num">Value</th></tr></thead><tbody><tr><td>Heart rate</td><td class="num">62 bpm</td></tr><tr><td>HRV</td><td class="num">48 ms</td></tr></tbody></table></div><div class="ris-wrap"><button class="ris-btn ris-btn--primary">Export</button><button class="ris-btn">Filter</button></div></div>
+      <div class="ris-stack" data-density="touch"><span class="ris-label">Touch · 48px</span><div class="ris-table-wrap"><table class="ris-table"><thead><tr><th>Metric</th><th class="num">Value</th></tr></thead><tbody><tr><td>Heart rate</td><td class="num">62 bpm</td></tr><tr><td>HRV</td><td class="num">48 ms</td></tr></tbody></table></div><div class="ris-wrap"><button class="ris-btn ris-btn--primary">Export</button><button class="ris-btn">Filter</button></div></div>
     </div>
   </section>
 
@@ -516,7 +565,7 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
   <section class="spec-section">
     <h2 class="ris-h2">Table</h2>
     <span class="ris-eyebrow">dense · sticky head · aria-sort sorting · selection with accent bar</span>
-    <div class="ris-table-wrap" style="max-height:260px;overflow-y:auto">
+    <div class="ris-table-wrap" style="max-height:260px;overflow-y:auto" tabindex="0" role="region" aria-label="Recent readings">
       <table class="ris-table">
         <thead><tr>
           <th aria-sort="descending">Timestamp</th><th>Metric</th><th>Source</th><th class="num">Value</th><th>Status</th>
@@ -630,7 +679,7 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
         </div>
       </div>
       <div class="spec-col">
-        <pre class="ris-code">val composition = BodyComposition.compute(
+        <pre class="ris-code" tabindex="0" role="region" aria-label="Code sample">val composition = BodyComposition.compute(
   weightKg = 87.05, impedanceOhm = 600.0,
   heightCm = profile.heightCm, age = profile.age,
 )</pre>
@@ -677,17 +726,17 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
         </div>
       </div>
       <div class="spec-col">
-        <div class="ris-cmdk" role="dialog" aria-label="Command palette (static demo)">
+        <div class="ris-cmdk" role="group" aria-label="Command palette (static demo)" style="margin-top:0;width:100%">
           <div class="ris-cmdk-input">
             <svg aria-hidden="true"><use href="#ris-terminal"/></svg>
             <input placeholder="Command or search… " aria-label="Search command">
             <span class="ris-kbd">ESC</span>
           </div>
-          <div class="ris-cmdk-list">
-            <button class="ris-cmdk-item" aria-selected="true"><svg class="ris-icon ris-icon--sm" aria-hidden="true"><use href="#ris-sync"/></svg>Sync Health Connect now<span class="hint ris-kbd">↵</span></button>
-            <button class="ris-cmdk-item"><svg class="ris-icon ris-icon--sm" aria-hidden="true"><use href="#ris-scale"/></svg>Weigh now (BLE scan)</button>
-            <button class="ris-cmdk-item"><svg class="ris-icon ris-icon--sm" aria-hidden="true"><use href="#ris-eeg"/></svg>New Muse session</button>
-            <button class="ris-cmdk-item"><svg class="ris-icon ris-icon--sm" aria-hidden="true"><use href="#ris-export"/></svg>Export last month CSV</button>
+          <div class="ris-cmdk-list" role="listbox" aria-label="Commands">
+            <div class="ris-cmdk-item" role="option" aria-selected="true"><svg class="ris-icon ris-icon--sm" aria-hidden="true"><use href="#ris-sync"/></svg>Sync Health Connect now<span class="hint ris-kbd">↵</span></div>
+            <div class="ris-cmdk-item" role="option" aria-selected="false"><svg class="ris-icon ris-icon--sm" aria-hidden="true"><use href="#ris-scale"/></svg>Weigh now (BLE scan)</div>
+            <div class="ris-cmdk-item" role="option" aria-selected="false"><svg class="ris-icon ris-icon--sm" aria-hidden="true"><use href="#ris-eeg"/></svg>New Muse session</div>
+            <div class="ris-cmdk-item" role="option" aria-selected="false"><svg class="ris-icon ris-icon--sm" aria-hidden="true"><use href="#ris-export"/></svg>Export last month CSV</div>
           </div>
         </div>
         <button class="ris-btn" id="open-drawer">Open Drawer ▸</button>
@@ -698,15 +747,15 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
   <section class="spec-section">
     <h2 class="ris-h2">Interactive States</h2>
     <span class="ris-eyebrow">default · hover · focus-visible · active · disabled · selected · invalid · loading</span>
-    <div class="ris-table-wrap">
+    <div class="ris-table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
       <table class="ris-table">
         <thead><tr><th>State</th><th>Button</th><th>Input</th><th>Nav Link</th></tr></thead>
         <tbody>
-          <tr><td>Default</td><td><button class="ris-btn ris-btn--sm">Action</button></td><td><input class="ris-input" style="max-width:160px" placeholder="value"></td><td><a class="ris-nav-link" style="width:64px" href="#"><svg class="ris-icon" aria-hidden="true"><use href="#ris-home"/></svg>Home</a></td></tr>
+          <tr><td>Default</td><td><button class="ris-btn ris-btn--sm">Action</button></td><td><input class="ris-input" style="max-width:160px" placeholder="value" aria-label="Default example"></td><td><a class="ris-nav-link" style="width:64px" href="#"><svg class="ris-icon" aria-hidden="true"><use href="#ris-home"/></svg>Home</a></td></tr>
           <tr><td>Hover / Focus</td><td class="ris-small">border + inset accent, 2px cyan ring on <code>:focus-visible</code></td><td class="ris-small">cyan border + inset glow</td><td class="ris-small">fg1 + surface-2</td></tr>
-          <tr><td>Selected / Active</td><td><button class="ris-btn ris-btn--sm ris-btn--primary">Primario</button></td><td><input class="ris-input" style="max-width:160px" value="confirmed"></td><td><a class="ris-nav-link" style="width:64px" href="#" data-active="true" aria-current="page"><svg class="ris-icon" aria-hidden="true"><use href="#ris-home"/></svg>Home</a></td></tr>
-          <tr><td>Disabled</td><td><button class="ris-btn ris-btn--sm" disabled>Azione</button></td><td><input class="ris-input" style="max-width:160px" disabled placeholder="disabled"></td><td class="ris-small">fg4, no hover</td></tr>
-          <tr><td>Invalid</td><td class="ris-small">—</td><td><div class="ris-field" data-invalid style="max-width:160px"><input class="ris-input" value="!!" aria-invalid="true"></div></td><td class="ris-small">—</td></tr>
+          <tr><td>Selected / Active</td><td><button class="ris-btn ris-btn--sm ris-btn--primary">Primary</button></td><td><input class="ris-input" style="max-width:160px" value="confirmed" aria-label="Confirmed example"></td><td><a class="ris-nav-link" style="width:64px" href="#" data-active="true" aria-current="page"><svg class="ris-icon" aria-hidden="true"><use href="#ris-home"/></svg>Home</a></td></tr>
+          <tr><td>Disabled</td><td><button class="ris-btn ris-btn--sm" disabled>Action</button></td><td><input class="ris-input" style="max-width:160px" disabled placeholder="disabled" aria-label="Disabled example"></td><td class="ris-small">fg4, no hover</td></tr>
+          <tr><td>Invalid</td><td class="ris-small">—</td><td><div class="ris-field" data-invalid style="max-width:160px"><input class="ris-input" value="!!" aria-label="Invalid example" aria-invalid="true"></div></td><td class="ris-small">—</td></tr>
           <tr><td>Loading</td><td><button class="ris-btn ris-btn--sm" aria-busy="true"><span class="ris-spinner" style="width:12px;height:12px"></span>Sync…</button></td><td><div class="ris-skeleton" style="height:32px;max-width:160px"></div></td><td class="ris-small">skeleton</td></tr>
           <tr><td>Updated</td><td colspan="3"><button class="ris-btn ris-btn--ghost ris-btn--sm" onclick="this.closest('tr').classList.remove('ris-data-updated');void this.closest('tr').offsetWidth;this.closest('tr').classList.add('ris-data-updated')">Simulate data refresh → row flash</button></td></tr>
         </tbody>
@@ -726,7 +775,7 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
         <svg class="ris-icon"><use href="#ris-pulse"></use></svg>
         <span id="txt-stream-charts">Start Live Telemetry Stream</span>
       </button>
-      <span class="ris-mono" style="font-size:10px; color:var(--ris-fg-meta)">Continuous 4.5s phosphor sweep · entry animation on viewport scroll</span>
+      <span class="ris-mono" style="font-size:11px; color:var(--ris-fg-meta)">Continuous 4.5s phosphor sweep · entry animation on viewport scroll</span>
     </div>
     <div class="ris-grid ris-grid--2">
       <div class="ris-panel"><div class="ris-panel-head"><span class="ris-label">HR · 7 Days</span><span class="ris-chip ris-chip--cyan">line</span></div><div class="ris-panel-body" id="ch-line"></div></div>
@@ -850,14 +899,14 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
       <div class="spec-col" style="max-width:none;">
         <span class="ris-label">2. Radar Sweep HUD (.ris-radar)</span>
         <div class="ris-panel ris-radar" style="margin-top:6px; min-height:160px; display:flex; flex-direction:column; justify-content:space-between; padding:12px;">
-          <div style="display:flex; justify-content:space-between; font-family:var(--ris-font-mono); font-size:10px; color:var(--ris-accent); z-index:3;">
+          <div style="display:flex; justify-content:space-between; font-family:var(--ris-font-mono); font-size:11px; color:var(--ris-accent); z-index:3;">
             <span>BEARING: 084&deg;</span>
             <span>FREQ: 14.82 GHz</span>
           </div>
           <div style="text-align:center; font-family:var(--ris-font-mono); font-size:11px; font-weight:700; color:var(--ris-fg1); z-index:3;">
             &bull; ACTIVE SWEEP (2.2s) &bull;
           </div>
-          <div class="ris-serial" style="margin:0; z-index:3;">
+          <div class="ris-serial" aria-hidden="true" style="margin:0; z-index:3;">
             TARGETS: <b>0 IDENTIFIED</b> · STATUS: <b>LOCK</b>
           </div>
         </div>
@@ -874,7 +923,7 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
           <button class="ris-btn ris-btn--secondary ris-btn--sm" onclick="spawnDocToast()">
             EMIT HUD TOAST (4s)
           </button>
-          <div class="ris-serial" style="margin:0;">
+          <div class="ris-serial" aria-hidden="true" style="margin:0;">
             PRESS FEEDBACK: <b>80ms SNAP</b> · <b>SCALE 0.97</b>
           </div>
         </div>
@@ -1025,7 +1074,12 @@ if (streamBtn) {
 
 /* Drawer + dropzone demo */
 const drawer = document.getElementById('drawer'), drawerBd = document.getElementById('drawer-bd');
-function setDrawer(open) { drawer.dataset.open = String(open); drawerBd.hidden = !open; }
+function setDrawer(open) {
+  const wasOpen = drawer.dataset.open === 'true';
+  drawer.dataset.open = String(open); drawerBd.hidden = !open;
+  if (open) document.getElementById('drawer-close').focus();
+  else if (wasOpen) document.getElementById('open-drawer').focus();
+}
 document.getElementById('open-drawer').onclick = () => setDrawer(true);
 document.getElementById('drawer-close').onclick = () => setDrawer(false);
 drawerBd.onclick = () => setDrawer(false);
@@ -1066,6 +1120,16 @@ brandSelect.onchange = e => {
     }
   } catch (_) {}
 })();
+
+document.querySelectorAll('[data-noise-set]').forEach((b) => {
+  b.onclick = () => {
+    document.getElementById('noise-stage').dataset.noise = b.dataset.noiseSet;
+    document.querySelectorAll('[data-noise-set]').forEach((x) => {
+      x.setAttribute('aria-pressed', String(x === b));
+      x.classList.toggle('ris-btn--primary', x === b);
+    });
+  };
+});
 
 const modal = document.getElementById('modal');
 document.getElementById('open-modal').onclick = () => { modal.hidden = false; };

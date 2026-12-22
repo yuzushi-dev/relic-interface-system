@@ -1,7 +1,7 @@
 /**
  * @file index.js
  * @package @relic-ui/tailwind
- * @version 2.8.1
+ * @version 2.9.0
  * 
  * Relic Interface System (RIS v2) Tailwind CSS Plugin.
  * Provides custom utilities (chamfers, scanlines, hud-grid, glows)
@@ -113,7 +113,7 @@ const themeExtension = {
     'cyan-line': 'var(--ris-cyan-line, rgba(111, 179, 201, 0.45))',
 
     red: {
-      DEFAULT: 'var(--ris-red, #da6171)',
+      DEFAULT: 'var(--ris-red, #e27786)',
       fill: 'var(--ris-red-fill, #d45565)',
       dim: 'var(--ris-red-dim, #83353f)',
       glow: 'var(--ris-red-glow, rgba(212, 85, 101, 0.16))',
@@ -149,7 +149,7 @@ const themeExtension = {
     'violet-line': 'var(--ris-violet-line, rgba(132, 121, 190, 0.45))',
 
     magenta: {
-      DEFAULT: 'var(--ris-magenta, #b274c0)',
+      DEFAULT: 'var(--ris-magenta, #bd84ca)',
       fill: 'var(--ris-magenta-fill, #b274c0)',
       dim: 'var(--ris-magenta-dim, #6e4877)',
       glow: 'var(--ris-magenta-glow, rgba(178, 116, 192, 0.14))',
@@ -174,7 +174,7 @@ const themeExtension = {
 
     // Semantic governance & stream roles
     link: 'var(--ris-link, var(--ris-cyan, #6fb3c9))',
-    danger: 'var(--ris-danger, var(--ris-red, #da6171))',
+    danger: 'var(--ris-danger, var(--ris-red, #e27786))',
     warning: 'var(--ris-warning, var(--ris-yellow, #e6a23c))',
     success: 'var(--ris-success, var(--ris-green, #5fae84))',
     info: 'var(--ris-info, var(--ris-cyan, #6fb3c9))',
@@ -184,8 +184,8 @@ const themeExtension = {
     'stream-inference': 'var(--ris-stream-inference, #938ac8)',
     'stream-pending': 'var(--ris-stream-pending, #e6a23c)',
     'stream-approved': 'var(--ris-stream-approved, #5fae84)',
-    'stream-blocked': 'var(--ris-stream-blocked, #da6171)',
-    'stream-gumi': 'var(--ris-stream-gumi, #b274c0)',
+    'stream-blocked': 'var(--ris-stream-blocked, #e27786)',
+    'stream-gumi': 'var(--ris-stream-gumi, #bd84ca)',
     'stream-runtime': 'var(--ris-stream-runtime, #456f7d)',
     'stream-correction': 'var(--ris-stream-correction, #d08a4e)',
 
@@ -214,10 +214,10 @@ const themeExtension = {
       accent2: 'var(--ris-accent-2, #6fb3c9)',
       yellow: 'var(--ris-yellow, #e6a23c)',
       cyan: 'var(--ris-cyan, #6fb3c9)',
-      red: 'var(--ris-red, #da6171)',
+      red: 'var(--ris-red, #e27786)',
       green: 'var(--ris-green, #5fae84)',
       violet: 'var(--ris-violet, #938ac8)',
-      magenta: 'var(--ris-magenta, #b274c0)',
+      magenta: 'var(--ris-magenta, #bd84ca)',
       orange: 'var(--ris-orange, #d08a4e)',
       scanline: 'var(--ris-scanline, rgba(255, 255, 255, 0.025))',
     },
@@ -261,7 +261,7 @@ const themeExtension = {
     s7: 'var(--ris-s7, 32px)',
     s8: 'var(--ris-s8, 48px)',
     topbar: 'var(--ris-topbar-h, 52px)',
-    rail: 'var(--ris-rail-w, 64px)',
+    rail: 'var(--ris-rail-w, 72px)',
     bottomnav: 'var(--ris-bottomnav-h, 60px)',
   },
 

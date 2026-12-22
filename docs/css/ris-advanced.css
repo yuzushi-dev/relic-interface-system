@@ -1,0 +1,115 @@
+/* ============================================================================
+   RIS ADVANCED — popups and data-entry components
+   Load after ris.css. Used by @relic-ui/react and usable from plain HTML.
+   Chamfer: same technique as ris.css (--_cut + corner-shape, clip-path fallback).
+   ========================================================================== */
+.ris-tooltip, .ris-popover, .ris-combobox-popup, .ris-calendar {
+  --_cut: var(--ris-cut, var(--ris-clip-sm));
+  z-index: 260; /* above modal (200) and sheet (220), below toasts (300) */
+  color: var(--ris-fg1);
+  background: var(--ris-surface-4);
+  border: 1px solid var(--ris-line-strong);
+  box-shadow: var(--ris-elev-pop);
+  font-family: var(--ris-font-body); font-size: var(--ris-text-sm);
+  clip-path: polygon(0 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% 100%, var(--_cut) 100%, 0 calc(100% - var(--_cut)));
+}
+body > .ris-menu { z-index: 260; }
+@supports (corner-shape: bevel) {
+  .ris-tooltip, .ris-popover, .ris-combobox-popup, .ris-calendar {
+    clip-path: none;
+    border-radius: 0 var(--_cut) 0 var(--_cut);
+    corner-shape: bevel;
+  }
+}
+
+.ris-tooltip { max-width: min(280px, calc(100vw - 16px)); padding: 6px 10px; line-height: 1.45; overflow-wrap: anywhere; }
+.ris-popover { max-width: min(360px, calc(100vw - 16px)); padding: var(--ris-pad, 16px); }
+.ris-popover:focus-visible { outline-offset: -4px; }
+.ris-menu-shortcut { margin-left: auto; }
+.ris-menu-item[aria-disabled="true"], .ris-cmdk-item[aria-disabled="true"], .ris-combobox-option[aria-disabled="true"] {
+  color: var(--ris-fg4); background: transparent; cursor: not-allowed;
+}
+
+/* Command palette */
+.ris-cmdk-backdrop { align-items: flex-start; }
+.ris-cmdk-group { padding: 10px 12px 4px; font-family: var(--ris-font-mono); font-size: var(--ris-text-xs); letter-spacing: var(--ris-track-wide, .08em); text-transform: uppercase; color: var(--ris-fg3); }
+.ris-cmdk-empty { padding: 16px; font-size: var(--ris-text-sm); color: var(--ris-fg2); }
+.ris-cmdk-item { min-height: var(--ris-control-h); cursor: pointer; }
+
+/* Combobox */
+.ris-combobox { position: relative; }
+.ris-combobox .ris-input { width: 100%; padding-right: 40px; }
+.ris-combobox-clear {
+  position: absolute; top: 50%; right: 8px; width: 24px; height: 24px; translate: 0 -50%;
+  display: grid; place-items: center; padding: 0;
+  font-size: 16px; line-height: 1; color: var(--ris-fg2); background: transparent; border: 0; cursor: pointer;
+}
+.ris-combobox-clear:hover { color: var(--ris-fg1); background: var(--ris-surface-2); }
+.ris-combobox-clear:disabled { color: var(--ris-fg4); cursor: not-allowed; }
+.ris-combobox-popup ul { margin: 0; padding: 4px; list-style: none; }
+.ris-combobox-option {
+  display: flex; align-items: center; gap: 10px;
+  min-height: var(--ris-control-h); padding: 6px 12px; color: var(--ris-fg2); cursor: pointer;
+}
+/* Selected = check mark. Active = accent bar + fill. Two states, two shapes. */
+.ris-combobox-option::after { content: ""; width: 5px; height: 10px; margin: -3px 4px 0 auto; rotate: 45deg; }
+.ris-combobox-option[aria-selected="true"] { color: var(--ris-fg1); font-weight: var(--ris-w-semi, 600); }
+.ris-combobox-option[aria-selected="true"]::after { border: solid var(--ris-accent); border-width: 0 2px 2px 0; }
+.ris-combobox-option:not([aria-disabled="true"]):is(:hover, [data-active]) { color: var(--ris-fg1); background: var(--ris-accent-glow); }
+.ris-combobox-option[data-active] { box-shadow: inset 2px 0 0 var(--ris-accent); }
+.ris-combobox-status { display: block; padding: 12px; color: var(--ris-fg2); }
+
+/* Date picker */
+.ris-datepicker { display: flex; gap: 6px; }
+.ris-datepicker .ris-input { flex: 1; min-width: 0; font-family: var(--ris-font-mono); }
+.ris-datepicker-toggle { flex: none; }
+.ris-calendar { padding: 12px; }
+.ris-calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.ris-calendar-title { font-weight: var(--ris-w-semi, 600); }
+.ris-calendar-row { display: grid; grid-template-columns: repeat(7, minmax(32px, 1fr)); gap: 2px; }
+.ris-calendar-weekday { padding: 4px 0; text-align: center; font-family: var(--ris-font-mono); font-size: var(--ris-text-xs); color: var(--ris-fg3); }
+.ris-calendar-day {
+  width: 100%; min-height: 32px; padding: 0;
+  font-family: var(--ris-font-mono); font-size: var(--ris-text-sm); font-variant-numeric: tabular-nums;
+  color: var(--ris-fg1); background: transparent; border: 1px solid transparent; cursor: pointer;
+}
+.ris-calendar-day:hover { background: var(--ris-surface-2); border-color: var(--ris-line-strong); }
+.ris-calendar-day[data-outside] { color: var(--ris-fg3); }
+.ris-calendar-day[aria-current="date"] { border-color: var(--ris-control-line); border-bottom-width: 3px; }
+.ris-calendar-day[data-selected] { color: var(--ris-on-accent); background: var(--ris-accent-fill, var(--ris-accent)); font-weight: 700; }
+.ris-calendar-day[aria-disabled="true"] { color: var(--ris-fg4); background: transparent; border-color: transparent; text-decoration: line-through; cursor: not-allowed; }
+.ris-calendar-day:focus-visible { outline-offset: 0; }
+
+/* Tree */
+.ris-tree { font-family: var(--ris-font-body); font-size: var(--ris-text-sm); color: var(--ris-fg2); }
+.ris-tree-item { outline: none; }
+.ris-tree-row { display: flex; align-items: center; gap: 4px; min-height: max(24px, calc(var(--ris-control-h) - 6px)); padding-right: 8px; cursor: pointer; }
+.ris-tree-row:hover { color: var(--ris-fg1); background: var(--ris-surface-2); }
+.ris-tree-toggle { flex: none; display: grid; place-items: center; width: 24px; height: 24px; }
+.ris-tree-toggle::before { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: -45deg; }
+.ris-tree-item[aria-expanded="true"] > .ris-tree-row > .ris-tree-toggle::before { rotate: 45deg; }
+.ris-tree-toggle[data-leaf]::before { width: 4px; height: 4px; border: 0; background: var(--ris-line-strong); rotate: 0deg; }
+.ris-tree-group { margin-left: 11px; padding-left: 8px; border-left: 1px solid var(--ris-line); }
+.ris-tree-item[aria-selected="true"] > .ris-tree-row { color: var(--ris-fg1); font-weight: var(--ris-w-semi, 600); background: var(--ris-accent-glow); box-shadow: inset 2px 0 0 var(--ris-accent); }
+.ris-tree-item[aria-disabled="true"] > .ris-tree-row { color: var(--ris-fg4); cursor: not-allowed; }
+.ris-tree-item:focus-visible > .ris-tree-row { outline: 2px solid var(--ris-focus-ring); outline-offset: -2px; }
+
+/* Touch: rows and days are 44px tall; days are 36px wide or more, so a week fits a 320px screen */
+[data-density="touch"] .ris-calendar-day, body:has([data-density="touch"]) > .ris-calendar .ris-calendar-day { min-height: 44px; }
+@media (pointer: coarse) {
+  .ris-calendar-row { grid-template-columns: repeat(7, minmax(36px, 1fr)); }
+  .ris-calendar-day, .ris-tree-row, .ris-combobox-option { min-height: 44px; }
+}
+
+/* Tints are measured on page and panel surfaces: on the raised popup surface labels keep the border only */
+:is(.ris-menu, .ris-popover) :is(.ris-chip, .ris-stream, .ris-risk) { background: var(--ris-surface-1); }
+
+@media (forced-colors: active) {
+  .ris-combobox-option[data-active], .ris-tree-item[aria-selected="true"] > .ris-tree-row, .ris-calendar-day[data-selected]:not([aria-disabled="true"]) { background: Highlight; color: HighlightText; forced-color-adjust: none; outline: none; }
+  .ris-calendar-day:focus-visible, .ris-tree-item:focus-visible > .ris-tree-row { outline: 2px solid CanvasText; outline-offset: -2px; }
+  .ris-calendar-day[data-selected]:not([aria-disabled="true"]):focus-visible, .ris-tree-item[aria-selected="true"]:focus-visible > .ris-tree-row { outline: 2px solid HighlightText; outline-offset: -4px; }
+  .ris-calendar-day[data-selected][aria-disabled="true"] { background: Canvas; border-color: GrayText; }
+  :is(.ris-combobox-option, .ris-calendar-day, .ris-menu-item, .ris-cmdk-item)[aria-disabled="true"] { color: GrayText; forced-color-adjust: none; }
+  .ris-combobox-option[aria-selected="true"]::after, .ris-tree-toggle::before { border-color: CanvasText; }
+  .ris-tree-toggle[data-leaf]::before { background: CanvasText; }
+}

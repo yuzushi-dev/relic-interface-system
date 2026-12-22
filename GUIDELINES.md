@@ -9,15 +9,18 @@ hardcode hex values in components.
 
 - **Graphite, never pure black.** Surface stack `#060708 → #232c33`; structure is
   provided by 1px hard borders, never fuzzy drop-shadows.
-- **Clipped corners, never rounded.** Radius 0; 45° corner cuts: 6px (chip/input/btn),
-  10px (panel), 16px (modal/hero).
+- **Clipped corners, never rounded.** 45° corner cuts: 6px (input/btn), 10px (panel),
+  16px (modal/hero); set `--ris-cut` to change one element. Where the browser supports
+  `corner-shape: bevel` the cut is drawn by the border, so the diagonal has a line and focus
+  rings and glows stay outside it. Elsewhere it falls back to `clip-path`, with the ring inside.
 - **Accent = Meaning.** Sodium amber: active/CTA/pending. Steel ice: data/links/scan.
   Red: danger/blocked. Green: online/approved. Violet: inference.
   Orchid: Gumi runtime. Orange: corrections. An accent that carries no semantic meaning
   must not be used.
 - **Forensic / Archival Tool Palette**: cold and precise data colors, a single confident
   warm accent (sodium amber `#e6a23c`), steel ice `#6fb3c9` for telemetry,
-  red `#d45565` — used as *fills*; contextual variants are AA-calibrated per theme.
+  red `#d45565` — used as *fills*; text and icons use the contextual variants (`--ris-red` etc.),
+  calibrated per theme. The current values live in `css/ris-tokens.css` only.
   No oversaturated neon: recognition stems from rigor, not genre cliches.
 - **Glow = Exception, not default.** State is signaled through contrast + border weight
   (`--ris-line*`, `--ris-accent-line`), not luminescence. A single sanctioned glow utility:
@@ -26,6 +29,13 @@ hardcode hex values in components.
   never applied by default components.
 - **Restrained textures**: 32px grid on background, scanlines only on hero/modal surfaces.
   Never behind dense data copy.
+- **Signal and noise are separate layers.** Text, controls, contrast, order and states are the
+  *signal* and never change. Decoration is the *noise*: it can be loud, but it is inert
+  (`aria-hidden`, no pointer events, static) and one attribute turns it down:
+  `data-noise="calm|tactical|overdrive"`.
+- **Glitch reinforces, never informs.** Interference may back up a state only when the same state
+  is written next to it, with the age of the reading (`data-signal` + `.ris-signal-tag`). Remove
+  the effect and nothing must be lost.
 - **Motion System (Tactical Cyber HUD Architecture)**:
   1. *Layer-bound timing tokens*: 80ms micro-feedback (`:active scale(0.97)`), 140ms hover/switch, 200ms accordion/tabs, 240ms modal/sheet enter.
   2. *No `ease-in` for entering elements*: users expect immediate responsiveness; always use `--ris-ease-out` (`cubic-bezier(0.22, 1, 0.36, 1)`) or `--ris-ease-snap` (`cubic-bezier(0.16, 1, 0.3, 1)`).
@@ -63,7 +73,7 @@ Primary keys are `sealed`, `field`, and `archive`:
 
 | Key (`data-brand`) | Context | Surfaces (dark) | Accent | Accent-2 |
 |---|---|---|---|---|
-| `sealed` | sealed dossier — chain of custody | cold graphite with purple tint | red `#d45565` (ctx `#cf5e6b`) | steel ice `#6fb3c9` |
+| `sealed` | sealed dossier — chain of custody | cold graphite with purple tint | red `#d45565` (ctx `#d67582`) | steel ice `#6fb3c9` |
 | `field` | field gathering — annotation | warm anthracite | sodium amber `#d99a4a` | olive `#9fae6b` |
 | `archive` | night archive — cross-reference | purple graphite | orchid `#b274c0` (ctx `#be7ecf`) | steel ice `#6fb3c9` |
 
@@ -71,10 +81,12 @@ Styling direction relies on contrast and borders, never excess glows: sealed = e
 
 ## 4. Accessibility (WCAG 2.2 AA — Non-negotiable)
 
-- **Contrast**: every contextual token is ≥4.5:1 against `bg` and `surface-1..3` of its theme (verified; see table in AUDIT/specimen). `--ris-fg4` sits below threshold *by design*: placeholder/disabled only, never informative content.
+- **Contrast**: every contextual token is ≥4.5:1 against `bg` and `surface-1..4`, and on its own tint over `bg` and `surface-1..2` (labels drop the tint inside menus and popovers); `fg1..fg3` also inside wells (`--ris-void`). Edges of controls (`--ris-control-line`) and focus rings are ≥3:1. `node scripts/check-contrast.mjs` measures every skin × theme × brand and fails on the first pair below threshold. `--ris-fg4` sits below threshold *by design*: placeholder/disabled only, never informative content.
 - **1.4.1 Use of Color**: state is never conveyed by color alone — always paired with an adjacent label or icon.
-- **2.4.7 Focus Visible**: 2px `--ris-focus-ring` via `:focus-visible`, 2px offset. Never remove it; custom overrides must maintain ≥3:1 against background.
+- **2.4.7 Focus Visible**: 2px `--ris-focus-ring` via `:focus-visible`, 2px offset, outside the chamfer. Never remove it; custom overrides must maintain ≥3:1 against background.
 - **2.5.8 Target Size**: buttons ≥36px, form controls: the entire label is interactive (min-height 24px). Mobile bottom-nav items ≥44px.
+- **Text size**: 11px floor for anything readable, decoration excluded.
+- **System preferences**: `prefers-contrast: more` strengthens lines and removes decoration; `forced-colors` keeps every state visible with system colors.
 - **2.3.3 / Motion**: all motion transitions deactivate under `prefers-reduced-motion: reduce`. Flashes remain strictly below 3 flashes per second (conforming with 2.3.1).
 - **2.4.1 Bypass Blocks**: `.ris-skip-nav` as the first child of `<body>`.
 - **4.1.2**: ARIA patterns documented per component in `COMPONENTS.md` (dialog, tablist, meter, switch, sort…).
@@ -101,8 +113,8 @@ Styling direction relies on contrast and borders, never excess glows: sealed = e
 
 1. Tokens only; zero magic numbers.
 2. Required states: default, hover, focus-visible, active, disabled (+ selected/invalid where applicable).
-3. Verify across 2 themes × 4 brands.
-4. Verify contrast and target sizes per §4.
+3. Verify across 2 themes × 4 brands, three densities (`compact`, `standard`, `touch`) and forced colors.
+4. Verify contrast (`scripts/check-contrast.mjs`) and target sizes per §4. Edit CSS in `css/` only, then run `node scripts/build-css.mjs` to refresh the copies in `docs/` and `react/`.
 5. Document in `COMPONENTS.md` (anatomy, ARIA, do/don't) and add specimen demo.
 6. Track in `CHANGELOG.md`.
 

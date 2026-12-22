@@ -14,7 +14,7 @@
      - JetBrains Mono: metadata, telemetry, code, logs
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import url('ris-fonts.css');
 
 /* ----------------------------------------------------------------------------
    1. PRIMITIVES — theme-independent. Bright accent fills (forensic/archival
@@ -75,9 +75,15 @@
   --ris-dur-enter:    240ms;
   --ris-dur:          160ms;
 
+  /* Density — overridden by data-density (see ris.css) */
+  --ris-control-h:    36px;
+  --ris-control-h-sm: 28px;
+  --ris-row-y:        8px;
+  --ris-pad:          var(--ris-s4);
+
   /* Layout */
   --ris-topbar-h:    52px;
-  --ris-rail-w:      64px;
+  --ris-rail-w:      72px;
   --ris-bottomnav-h: 60px;
   --ris-content-max: 1280px;
 }
@@ -102,6 +108,7 @@
   --ris-line:        #2a343b;
   --ris-line-strong: #3b4750;
   --ris-line-faint:  #1a2126;
+  --ris-control-line: #6f7e88; /* edge of inputs, checks, switches: 3:1 (WCAG 1.4.11) */
   --ris-scanline:    rgba(255,255,255,0.025);
 
   /* Text */
@@ -115,10 +122,10 @@
   /* Contextual accents (text/border/icon safe on this theme) */
   --ris-yellow:  var(--ris-yellow-fill);
   --ris-cyan:    var(--ris-cyan-fill);
-  --ris-red:     #da6171;  /* +L vs fill: #d45565 fails AA on surface-3 (4.5:1 ok bg..s2) */
+  --ris-red:     #e27786;  /* +L vs fill: AA on every surface, menus and tooltips included */
   --ris-green:   var(--ris-green-fill);
   --ris-violet:  #938ac8;  /* +L vs fill: #8479be fails AA on surface-3 */
-  --ris-magenta: var(--ris-magenta-fill);
+  --ris-magenta: #bd84ca;  /* +L vs fill: AA on surface-4 */
   --ris-orange:  var(--ris-orange-fill);
 
   --ris-yellow-dim:  #8f6425;
@@ -170,16 +177,17 @@
   --ris-line:        #c3ccd2;
   --ris-line-strong: #9aa7b0;
   --ris-line-faint:  #dde3e7;
+  --ris-control-line: #667680;
   --ris-scanline:    rgba(10,20,26,0.028);
 
   --ris-fg1: #11181c;
   --ris-fg2: #3d4a52;
-  --ris-fg3: #5d6b74;
+  --ris-fg3: #55626b;
   --ris-fg4: #97a4ad;
   --ris-fg-invert: #f6f8f8;
 
   /* Ink accents — every value ≥4.5:1 on bg, surface-1 and white (WCAG AA) */
-  --ris-yellow:  #8a5a12;
+  --ris-yellow:  #80520f;
   --ris-cyan:    #216270;
   --ris-red:     #b52f3d;
   --ris-green:   #1f6e47;
@@ -195,7 +203,7 @@
   --ris-magenta-dim: #a14fb0;
   --ris-orange-dim:  #ab6418;
 
-  --ris-yellow-glow:  rgba(230,162,60,0.30);
+  --ris-yellow-glow:  rgba(230,162,60,0.24);
   --ris-cyan-glow:    rgba(111,179,201,0.16);
   --ris-red-glow:     rgba(212,85,101,0.10);
   --ris-green-glow:   rgba(95,174,132,0.16);
@@ -203,7 +211,7 @@
   --ris-magenta-glow: rgba(178,116,192,0.12);
   --ris-orange-glow:  rgba(208,138,78,0.16);
 
-  --ris-yellow-line:  rgba(138,90,18,0.55);
+  --ris-yellow-line:  rgba(128,82,15,0.55);
   --ris-cyan-line:    rgba(33,98,112,0.50);
   --ris-red-line:     rgba(181,47,61,0.50);
   --ris-green-line:   rgba(31,110,71,0.50);
@@ -235,7 +243,7 @@
   --ris-stream-approved:   var(--ris-green);
   --ris-stream-blocked:    var(--ris-red);
   --ris-stream-gumi:       var(--ris-magenta);
-  --ris-stream-runtime:    var(--ris-cyan-dim);
+  --ris-stream-runtime:    color-mix(in srgb, var(--ris-cyan) 60%, var(--ris-fg2));
   --ris-stream-correction: var(--ris-orange);
 }
 
@@ -302,7 +310,7 @@
 
 /* ── SEALED (evidentiary red) ── */
 :root[data-brand="sealed"] {
-  --ris-accent:       #cf5e6b;
+  --ris-accent:       #d67582;
   --ris-accent-dim:   #83353f;
   --ris-accent-glow:  rgba(212,85,101,0.16);
   --ris-accent-line:  rgba(207,94,107,0.50);
@@ -330,7 +338,7 @@
 /* ── FIELD (field amber) ── */
 :root[data-brand="field"] {
   --ris-accent:       #d99a4a;
-  --ris-accent-dim:   #8a5a12;
+  --ris-accent-dim:   #80520f;
   --ris-accent-glow:  rgba(217,154,74,0.15);
   --ris-accent-line:  rgba(217,154,74,0.48);
   --ris-accent-fill:  #d99a4a;
@@ -346,8 +354,8 @@
   --ris-line-faint: #1e1a15;
 }
 :root[data-brand="field"][data-theme="light"] {
-  --ris-accent:      #8a5a12;
-  --ris-accent-line: rgba(138,90,18,0.55);
+  --ris-accent:      #80520f;
+  --ris-accent-line: rgba(128,82,15,0.55);
   --ris-accent-glow: rgba(217,154,74,0.22);
   --ris-accent-2:      #586327;
   --ris-accent-2-line: rgba(88,99,39,0.50);

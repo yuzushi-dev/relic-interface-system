@@ -23,7 +23,8 @@
   <!-- RIS Design System Styles -->
   <link rel="stylesheet" href="css/ris-tokens.css">
   <link rel="stylesheet" href="css/ris.css">
-  <link rel="stylesheet" href="css/ris-fx.css">
+  <link rel="stylesheet" href="css/ris-advanced.css">
+<link rel="stylesheet" href="css/ris-fx.css">
   <link rel="stylesheet" href="css/ris-skin-cyber.css">
   <link rel="stylesheet" href="css/ris-eyewear.css">
 
@@ -205,9 +206,9 @@
     /* Preset/mode buttons reuse .ris-btn (see .ris-btn--mono in css/ris.css);
        only the persistent "selected" state is page-specific. */
     .ris-btn.active {
-      background: var(--ris-accent);
+      background: var(--ris-accent-fill);
       border-color: var(--ris-accent);
-      color: #000;
+      color: var(--ris-on-accent);
     }
 
     .tactical-slider {
@@ -266,12 +267,12 @@
 
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
       gap: 20px;
     }
 
     .cards-grid--viewports {
-      grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
     }
 
     @media (max-width: 640px) {
@@ -287,6 +288,7 @@
     }
 
     .eyewear-card {
+      min-width: 0;
       background: var(--lab-card-bg);
       border: 1px solid var(--lab-border);
       clip-path: polygon(0 0, calc(100% - var(--ris-clip)) 0, 100% var(--ris-clip), 100% 100%, var(--ris-clip) 100%, 0 calc(100% - var(--ris-clip)));
@@ -387,7 +389,12 @@
       opacity: 1;
       transform: translateY(0);
     }
-  </style>
+    /* Below 768px the page nav gets its own row, so every page stays reachable */
+  @media (max-width: 767px) {
+    .ris-topbar-nav { position: absolute; top: 100%; left: 0; right: 0; padding: 6px 8px; background: var(--ris-surface-1); border-bottom: 1px solid var(--ris-line); }
+    .spec-shell, .lab-shell, .eyewear-shell { padding-top: 112px; }
+  }
+</style>
 </head>
 <body class="ris ris-grid-bg">
   <a class="ris-skip-nav" href="#main">Skip to main content</a>
@@ -399,7 +406,7 @@
     <span class="spacer"></span>
     <label class="ris-field" style="flex-direction:row;align-items:center;gap:6px;margin:0">
       <span class="ris-label" style="margin:0">Brand</span>
-      <select id="brand" class="ris-select" style="width:110px;padding:4px 24px 4px 8px;font-size:12px;height:28px" onchange="setGlobalBrand(this.value)">
+      <select id="brand" aria-label="Brand" class="ris-select" style="width:110px;padding:4px 24px 4px 8px;font-size:12px;height:28px" onchange="setGlobalBrand(this.value)">
         <optgroup label="Products">
           <option value="relic">Relic</option>
           <option value="biohub" selected>BioHub</option>

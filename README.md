@@ -2,7 +2,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  [ // RELIC INTERFACE SYSTEM · SYSTEM ARMED · v2.8.1 // ]   │
+│  [ // RELIC INTERFACE SYSTEM · SYSTEM ARMED · v2.9.0 // ]   │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -164,8 +164,11 @@ Everything you need to ship a forensic dashboard or hardware workbench:
 | **Buttons & Controls** | `.ris-btn` (Primary, Secondary, Ghost, Danger), `.ris-switch` | 80ms mechanical snap (`scale(0.97)`), AAA invert highlight on hover |
 | **Surfaces & Layout** | `.ris-panel`, `.ris-topbar`, `.ris-rail`, `.ris-bottomnav` | Clipped 45° corners, bracket accents (`.ris-bracket`), edge notch rulers |
 | **Mobile & Touch** | `.ris-sheet`, `.ris-sheet-handle`, `.ris-listrow` | Touch-first bottom sheets, gesture drag dismiss, 44px touch targets, OLED safe |
-| **Disclosures & Overlays** | `.ris-acc`, `.ris-modal-box`, `.ris-toast-stack` | Zero-reflow CSS Grid drawers (`0fr → 1fr`), Sonner-style staggered toasts |
+| **Disclosures & Overlays** | `.ris-acc`, `.ris-modal`, `.ris-toast-stack` | Zero-reflow CSS Grid drawers (`0fr → 1fr`), Sonner-style staggered toasts |
 | **Telemetry & Meters** | `.ris-stat`, `.ris-segmeter`, `.ris-progress`, `.ris-radar` | Discrete segmented energy blocks, continuous canvas progress, radar sweep |
+| **Forms & Data Entry** | Inputs, `Combobox`, `DatePicker`, `RadioGroup`, `Slider`, `Dropzone` (React) | Full keyboard patterns, errors in words, 3 densities |
+| **Navigation & Menus** | `Menu`, `CommandPalette`, `Tree`, `Stepper`, `Pagination`, `Breadcrumb` (React) | ARIA APG behaviour, axe-tested |
+| **Noise & Signal** | `data-noise`, `data-density`, `data-signal` | Decoration on a dial; interference that always comes with a written state |
 | **Interactive Charts** | `RisCharts.line`, `.bars`, `.gauge`, `.intraday`, `.eegWaveform` | Scrubbers with keyboard `Arrow` control, delta badges, peak threshold warnings |
 | **Icons** | `icons/ris-icons.svg` | 132 unified technical SVG glyphs (based on Tabler Icons, MIT) |
 
@@ -202,5 +205,5 @@ python3 -m http.server 8080
 - **Open-Source Core**: [MIT License](LICENSE) © 2026 Relic Interface System Contributors (governs CSS tokens, utility classes, core `@relic-ui/react` primitives, Tailwind preset, and Android Compose library).
 - **Commercial Templates & Studio**: Governed by the [RIS Pro Commercial License](LICENSE_PRO.md) (covers production templates such as `templates/forensic-dashboard/`, advanced canvas telemetry engines, and Figma Studio master generator).
 - **Icons**: [Tabler Icons](https://tabler.io/icons) (MIT License, © Paweł Kuna).
-- **Typography**: Archivo, JetBrains Mono, Chakra Petch, and Rajdhani under the SIL Open Font License.
+- **Typography**: Archivo, JetBrains Mono and Chakra Petch, self-hosted in `css/fonts/` under the SIL Open Font License (license files included).
 - **Legal Notice**: Relic Interface System is an independent, original design system and component architecture. All styling, SVG geometry, color token architectures, Canvas renderers, and motion timings are entirely bespoke and unencumbered.

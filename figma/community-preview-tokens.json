@@ -1,6 +1,6 @@
 {
   "$schema": "https://design-tokens.github.io/community-group/format/",
-  "$description": "RIS — Relic Interface System v2.8.1 Community Preview Design Tokens (Tokens Studio & W3C DTCG). Includes Foundations, Dark/Light Core, Relic and BioHub brands.",
+  "$description": "RIS — Relic Interface System v2.9.0 Community Preview Design Tokens (Tokens Studio & W3C DTCG). Includes Foundations, Dark/Light Core, Relic and BioHub brands.",
   "global": {
     "fontFamily": {
       "display": {
@@ -136,7 +136,7 @@
     "accent": {
       "yellow": { "$type": "color", "$value": "#e6a23c" },
       "cyan": { "$type": "color", "$value": "#6fb3c9" },
-      "red": { "$type": "color", "$value": "#da6171", "$description": "AA-safe on surface3" },
+      "red": { "$type": "color", "$value": "#e27786", "$description": "AA-safe on surface3" },
       "green": { "$type": "color", "$value": "#5fae84" },
       "violet": { "$type": "color", "$value": "#938ac8" }
     },
@@ -169,12 +169,12 @@
     "fg": {
       "fg1": { "$type": "color", "$value": "#11181c", "$description": "Primary high-contrast ink" },
       "fg2": { "$type": "color", "$value": "#3d4a52", "$description": "Secondary body ink" },
-      "fg3": { "$type": "color", "$value": "#5d6b74", "$description": "Metadata — AA-safe on light surfaces" },
+      "fg3": { "$type": "color", "$value": "#55626b", "$description": "Metadata — AA-safe on light surfaces" },
       "fg4": { "$type": "color", "$value": "#97a4ad" },
       "invert": { "$type": "color", "$value": "#f6f8f8" }
     },
     "accent": {
-      "yellow": { "$type": "color", "$value": "#8a5a12", "$description": "Ink value >=4.5:1 on light surfaces" },
+      "yellow": { "$type": "color", "$value": "#80520f", "$description": "Ink value >=4.5:1 on light surfaces" },
       "cyan": { "$type": "color", "$value": "#216270" },
       "red": { "$type": "color", "$value": "#b52f3d" },
       "green": { "$type": "color", "$value": "#1f6e47" }
@@ -234,7 +234,7 @@
       "brand-biohub"
     ],
     "edition": "community-preview",
-    "version": "2.8.1",
-    "upgradeInfo": "Upgrade to RIS v2.8.1 Pro Studio for complete token sets: Omnikon & Neutral brands, Case-Context Skins (Sealed Dossier, Field Collection, Night Archive), Tactical Cyber HUD neon system, and semantic stream taxonomy."
+    "version": "2.9.0",
+    "upgradeInfo": "Upgrade to RIS v2.9.0 Pro Studio for complete token sets: Omnikon & Neutral brands, Case-Context Skins (Sealed Dossier, Field Collection, Night Archive), Tactical Cyber HUD neon system, and semantic stream taxonomy."
   }
 }

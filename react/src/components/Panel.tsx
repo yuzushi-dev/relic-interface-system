@@ -24,11 +24,11 @@ export interface PanelProps extends Omit<React.HTMLAttributes<HTMLDivElement>, '
   bodyClassName?: string;
 }
 
-const CHAMFER_CLIP_PATHS: Record<PanelChamfer, string | undefined> = {
-  none: 'none',
-  sm: 'polygon(0 0, calc(100% - var(--ris-clip-sm, 6px)) 0, 100% var(--ris-clip-sm, 6px), 100% 100%, var(--ris-clip-sm, 6px) 100%, 0 calc(100% - var(--ris-clip-sm, 6px)))',
-  md: 'polygon(0 0, calc(100% - var(--ris-clip, 10px)) 0, 100% var(--ris-clip, 10px), 100% 100%, var(--ris-clip, 10px) 100%, 0 calc(100% - var(--ris-clip, 10px)))',
-  lg: 'polygon(0 0, calc(100% - var(--ris-clip-lg, 16px)) 0, 100% var(--ris-clip-lg, 16px), 100% 100%, var(--ris-clip-lg, 16px) 100%, 0 calc(100% - var(--ris-clip-lg, 16px)))',
+const CHAMFER_CLASSES: Record<PanelChamfer, string> = {
+  none: 'ris-panel--flat',
+  sm: 'ris-panel--cut-sm',
+  md: '',
+  lg: 'ris-panel--cut-lg',
 };
 
 /**
@@ -55,22 +55,17 @@ export const Panel = forwardRef<HTMLDivElement, PanelProps>(function Panel(
   ref
 ) {
   const variantClass = variant === 'strong' ? 'ris-panel--2' : '';
-  const flatClass = chamfer === 'none' ? 'ris-panel--flat' : '';
   const scanlineClass = scanlines ? 'ris-scanlines' : '';
   const bracketClass = bracket ? 'ris-bracket' : '';
 
   const combinedClassName = [
     'ris-panel',
     variantClass,
-    flatClass,
+    CHAMFER_CLASSES[chamfer],
     scanlineClass,
     bracketClass,
     className,
   ].filter(Boolean).join(' ');
-
-  const clipPathStyle = chamfer !== 'md' && chamfer !== 'none'
-    ? { clipPath: CHAMFER_CLIP_PATHS[chamfer] }
-    : undefined;
 
   const hasHead = Boolean(header || title || actions);
 
@@ -78,10 +73,7 @@ export const Panel = forwardRef<HTMLDivElement, PanelProps>(function Panel(
     <div
       ref={ref}
       className={combinedClassName}
-      style={{
-        ...clipPathStyle,
-        ...style,
-      }}
+      style={style}
       {...rest}
     >
       {hasHead && (

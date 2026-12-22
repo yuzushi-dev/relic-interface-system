@@ -2,10 +2,11 @@
 <html lang="en" data-theme="dark" data-brand="relic" data-skin="cyber">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RIS · Skin Cyber — Mobile App Shell</title>
 <link rel="stylesheet" href="css/ris-tokens.css">
 <link rel="stylesheet" href="css/ris.css">
+<link rel="stylesheet" href="css/ris-advanced.css">
 <link rel="stylesheet" href="css/ris-fx.css">
 <link rel="stylesheet" href="css/ris-skin-cyber.css">
 <style>
@@ -226,10 +227,10 @@
 
 <!-- Mobile Topbar -->
 <header class="ris-topbar" style="position:fixed; top:0; left:0; right:0; z-index:150;">
-  <span class="ris-stat"><span class="v">12</span><span class="n">Level</span><span class="ris-segmeter" role="meter" aria-label="Level"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span>
-  <span class="ris-stat"><span class="v">19</span><span class="n">Rank</span><span class="ris-segmeter" role="meter" aria-label="Trust Rank"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span>
+  <span class="ris-stat"><span class="v">12</span><span class="n">Level</span><span class="ris-segmeter" role="meter" aria-label="Level" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span>
+  <span class="ris-stat"><span class="v">19</span><span class="n">Rank</span><span class="ris-segmeter" role="meter" aria-label="Trust Rank" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span>
   <span class="spacer"></span>
-  <a href="index.html" class="ris-btn ris-btn--sm ris-btn--outline" style="text-decoration:none;font-size:10px;padding:3px 8px;line-height:1.2">⬅ Desktop Specimen</a>
+  <a href="index.html" class="ris-btn ris-btn--sm ris-btn--outline" style="text-decoration:none;padding:3px 8px" aria-label="Desktop specimen">⬅</a>
   <button class="theme-toggle-btn" onclick="toggleMobileTheme()" id="theme-btn" title="Toggle Dark/Light Theme">◐ DARK</button>
   <span class="ris-chip ris-chip--cyan" style="font-size:10px;">CRED 32,214</span>
 </header>

@@ -69,7 +69,7 @@ export const Toast: React.FC<ToastProps> = ({ toast, onDismiss }) => {
             <span
               style={{
                 fontFamily: 'var(--ris-font-mono)',
-                fontSize: '10px',
+                fontSize: '11px',
                 color: 'var(--ris-fg4)',
                 letterSpacing: '0.04em',
               }}
@@ -105,7 +105,7 @@ export const Toast: React.FC<ToastProps> = ({ toast, onDismiss }) => {
               style={{
                 padding: '3px 8px',
                 minHeight: 22,
-                fontSize: '10px',
+                fontSize: '11px',
                 borderColor: accentColor,
                 color: accentColor,
               }}

@@ -13,7 +13,8 @@ Use this document to instruct agents or engineers to build applications using th
 >
 > Mandatory setup:
 > - Link CSS in `css/` **in this exact order**:
->   `ris-tokens.css` → `ris.css` → `ris-fx.css` (optional) → `ris-skin-cyber.css` (LAST).
+>   `ris-tokens.css` → `ris.css` → `ris-advanced.css` (popups, date picker, tree) → `ris-fx.css` (optional) → `ris-skin-cyber.css` (LAST).
+>   Keep `ris-fonts.css` and `fonts/` next to `ris-tokens.css`: it imports them, no external font request.
 > - If telemetry charts are used, load `js/ris-charts.js` (`RisCharts.line`, `bars`, `gauge`, `intraday`, `eeg`).
 > - Use standard SVG icons from `icons/ris-icons.svg`: `<svg class="ris-icon" aria-hidden="true"><use href="icons/ris-icons.svg#ris-<NAME>"/></svg>` (Tabler Icons MIT base).
 > - Root: `<html data-theme="dark" data-brand="omnikon" data-skin="cyber">` (or `data-theme="light"` for technical drafting mode).
@@ -45,7 +46,8 @@ Use this document to instruct agents or engineers to build applications using th
 <head>
   <link rel="stylesheet" href="css/ris-tokens.css">
   <link rel="stylesheet" href="css/ris.css">
-  <link rel="stylesheet" href="css/ris-fx.css">          <!-- optional: boot/glow/holo/radar -->
+  <link rel="stylesheet" href="css/ris-advanced.css">    <!-- popups, combobox, date picker, tree -->
+  <link rel="stylesheet" href="css/ris-fx.css">          <!-- optional: noise levels, boot/glow/holo/radar -->
   <link rel="stylesheet" href="css/ris-skin-cyber.css">  <!-- LAST = tactical cyber aesthetics -->
 </head>
 <body class="ris ris-grid-bg">
@@ -67,6 +69,14 @@ Remove `data-skin="cyber"` + the final `<link>` → reverts to the disciplined f
 | `data-brand` | `relic` · `biohub` · `omnikon` · `neutral` (+ `sealed`/`field`/`archive`) | Modifies accent pair only. `omnikon` = red/yellow, `relic` = yellow/cyan, `biohub` = cyan/green. |
 | `data-skin` | omitted · `cyber` | `cyber` = Tactical Cyber HUD aesthetics (structural red, glow, scanlines, techno font in dark mode; blueprint cyan/slate in light mode). |
 
+These three work on `<html>` or on any container; the nearest one wins.
+
+| Attribute | Values | Effect |
+|---|---|---|
+| `data-noise` | `calm` · `tactical` (default) · `overdrive` | Decoration only. `calm` for dense work and long sessions, `overdrive` for landing, boot and hero views. Needs `ris-fx.css`. |
+| `data-density` | `compact` 28px · `standard` 36px (default) · `touch` 48px · `auto` | Control height, table rows, padding. `auto` switches to touch sizes on coarse pointers. |
+| `data-signal` | `live` · `stale` · `lost` | On a panel or KPI: how far the reading can be trusted. Always with `.ris-signal-tag` and the age of the reading. |
+
 ## Do / Don't
 
 - ✅ `.ris-btn--primary`, `.ris-panel`, `.ris-listrow`, `.ris-acc`, `.ris-sheet`, `var(--ris-accent)`, `var(--ris-red)`…
@@ -75,6 +85,7 @@ Remove `data-skin="cyber"` + the final `<link>` → reverts to the disciplined f
 - ✅ State with label+icon (`.ris-stream`, `.ris-risk`, `.ris-chip`).
 - ❌ `style="color:#ff003c"` or hardcoded colors → use tokens.
 - ❌ Inventing custom buttons/cards when a `.ris-*` class exists.
+- ❌ Glitch or interference without the same state written next to it.
 - ❌ Emojis in UI, raw external icon fonts, or raster icons.
 - ❌ Fabricated dummy lore, fake hashes, or simulated random metrics in charts.
 - ❌ Indiscriminate glows: the skin already enables default glow on key chrome; avoid clutter.
@@ -83,6 +94,6 @@ Remove `data-skin="cyber"` + the final `<link>` → reverts to the disciplined f
 ## Notes
 
 - **Not a framework-bound library**: CSS + class contract. In React/JSX use the same classes in `className`. For Android, a complete Jetpack Compose port is available in `compose/` with token, shape, motion, component, and telemetry chart parity (see `compose/README.md`).
-- **Repository root layout**: RIS v2.8.1 is organized directly at the root of the repository (`css/`, `js/`, `tokens/`, `icons/`, `docs/`, `compose/`).
+- **Repository root layout**: RIS v2.9.0 is organized directly at the root of the repository (`css/`, `js/`, `tokens/`, `icons/`, `docs/`, `compose/`).
 - Live specimen: `python3 -m http.server 8080` → `http://localhost:8080/docs/index.html`, `mobile.html`, `motion-lab.html`.
 - The cyber skin is an **intentional opt-in** over the forensic default (see `GUIDELINES.md §8`): AA preserved, neons tempered, fully reversible across dark and light themes.

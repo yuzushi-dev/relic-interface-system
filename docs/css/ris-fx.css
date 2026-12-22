@@ -12,6 +12,7 @@
      · .ris-boot   — subtle staggered reveal (reduced-motion kills it)
      · glow utils  — opt-in only; never auto-applied by components
      · .ris-caret / .ris-data-updated — functional terminal/telemetry cues
+     · data-noise  — one dial for decorative noise, on .ris-deco layers
    ========================================================================== */
 
 /* ----------------------------------------------------------------------------
@@ -313,20 +314,20 @@ svg.has-active-bar rect.ris-bar-col:not(:hover):not(.is-active) {
 }
 .ris-scrubber-text-main {
   font-family: var(--ris-font-mono, monospace);
-  font-size: 8.5px;
+  font-size: 11px;
   font-weight: 600;
   fill: var(--ris-fg1, #ffffff);
   letter-spacing: 0.04em;
 }
 .ris-scrubber-text-sub {
   font-family: var(--ris-font-mono, monospace);
-  font-size: 7.5px;
+  font-size: 11px;
   fill: var(--ris-cyan, #00e5ff);
   letter-spacing: 0.03em;
 }
 .ris-scrubber-text-alert {
   font-family: var(--ris-font-mono, monospace);
-  font-size: 7.5px;
+  font-size: 11px;
   font-weight: 700;
   fill: var(--ris-red, #ff2a55);
   letter-spacing: 0.05em;
@@ -342,6 +343,66 @@ svg.has-active-bar rect.ris-bar-col:not(:hover):not(.is-active) {
 [data-theme="light"] .ris-scrubber-text-sub {
   fill: var(--ris-accent, #0066aa);
 }
+
+/* ----------------------------------------------------------------------------
+   NOISE — data-noise="calm|tactical|overdrive" on <html> or any container.
+   The nearest one wins. It only drives decoration: text, controls, contrast
+   and reading order are the same at every level. Static by design.
+
+     <section class="ris-stage" data-noise="overdrive">
+       <i class="ris-deco ris-deco--hazard" aria-hidden="true"></i>
+       <h2 class="ris-h1 ris-offset" data-text="Night session">Night session</h2>
+     </section>
+
+   Quiet layers (scan, barcode) show from "tactical"; loud ones only in
+   "overdrive". .ris-deco must be empty or aria-hidden.
+   -------------------------------------------------------------------------- */
+:root, [data-noise="tactical"] { --_deco: block; --_loud: none; --_offset: none; --_stagger: 0px; --_ambient: initial; }
+[data-noise="tactical"]        { --ris-clip: 10px; --ris-clip-sm: 6px; --ris-clip-lg: 16px; }
+[data-noise="calm"]            { --_deco: none;  --_loud: none; --_offset: none; --_stagger: 0px; --_ambient: none; --ris-clip: 10px; --ris-clip-sm: 6px; --ris-clip-lg: 16px; }
+[data-noise="overdrive"]       { --_deco: block; --_loud: block; --_offset: block; --_stagger: 10px; --_ambient: initial; --ris-clip: 20px; --ris-clip-sm: 9px; --ris-clip-lg: 26px; }
+
+.ris-stage { position: relative; isolation: isolate; overflow: clip; background: var(--ris-bg); }
+.ris-deco { position: absolute; z-index: -1; pointer-events: none; user-select: none; display: var(--_deco); }
+.ris-deco--scan { inset: 0; background: repeating-linear-gradient(0deg, transparent 0 2px, var(--ris-scanline) 2px 3px); }
+.ris-deco--barcode {
+  right: 22px; bottom: 16px; width: 120px; height: 26px; opacity: 0.5;
+  background: repeating-linear-gradient(90deg, var(--ris-fg3) 0 1px, transparent 1px 3px, var(--ris-fg3) 3px 6px, transparent 6px 8px, var(--ris-fg3) 8px 9px, transparent 9px 14px);
+}
+.ris-deco--hazard, .ris-deco--slab, .ris-deco--ghost, .ris-deco--tear { display: var(--_loud); }
+.ris-deco--hazard { inset: 0 0 auto; height: 10px; background: repeating-linear-gradient(-45deg, var(--ris-accent-fill) 0 12px, transparent 12px 24px); }
+.ris-deco--slab { right: 0; bottom: 0; width: 38%; height: 58%; opacity: 0.16; background: var(--ris-red-fill); clip-path: polygon(34% 0, 100% 0, 100% 100%, 0 100%); }
+.ris-deco--ghost { right: -14px; top: -46px; font: 700 210px/1 var(--ris-font-display); letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 1px var(--ris-red-line); opacity: 0.55; }
+.ris-deco--tear { left: 0; right: 0; top: 57%; height: 7px; opacity: 0.5; background: linear-gradient(90deg, var(--ris-cyan-fill), transparent 22% 60%, var(--ris-red-fill) 88%); }
+
+/* Misregistered heading: decorative copy behind the untouched real text */
+.ris-offset { position: relative; display: inline-block; isolation: isolate; }
+.ris-offset::before {
+  content: attr(data-text) / ""; display: var(--_offset);
+  position: absolute; left: 5px; top: 3px; z-index: -1; white-space: nowrap;
+  color: var(--ris-red-fill); opacity: 0.7;
+}
+.ris-stagger > :nth-child(even) { translate: 0 var(--_stagger); }
+
+/* Keep the original lines available below a calm container. */
+:root { --_line0: var(--ris-line); --_line0-strong: var(--ris-line-strong); --_line0-faint: var(--ris-line-faint); }
+@media not (prefers-contrast: more) {
+  :root[data-noise="calm"] > body, [data-noise="calm"][data-noise][data-noise]:not(:root) {
+    --ris-line: color-mix(in srgb, var(--ris-fg3) 28%, var(--ris-bg));
+    --ris-line-strong: color-mix(in srgb, var(--ris-fg3) 48%, var(--ris-bg));
+    --ris-line-faint: color-mix(in srgb, var(--ris-fg3) 14%, var(--ris-bg));
+  }
+  [data-noise="tactical"][data-noise][data-noise]:not(:root), [data-noise="overdrive"][data-noise][data-noise]:not(:root) {
+    --ris-line: var(--_line0); --ris-line-strong: var(--_line0-strong); --ris-line-faint: var(--_line0-faint);
+  }
+}
+:root[data-noise="calm"] body.ris.ris { background-image: none; }
+[data-noise="calm"] :is(.ris-serial, .ris-hex, .ris-binary, .ris-ruler, .ris-ticker)[aria-hidden="true"]:not([data-noise="calm"] :is([data-noise="tactical"], [data-noise="overdrive"]) *),
+:is([data-noise="tactical"], [data-noise="overdrive"]) [data-noise="calm"] :is(.ris-serial, .ris-hex, .ris-binary, .ris-ruler, .ris-ticker)[aria-hidden="true"]:not(:is([data-noise="tactical"], [data-noise="overdrive"]) [data-noise="calm"] :is([data-noise="tactical"], [data-noise="overdrive"]) *) { display: none; }
+.ris-btn--primary:hover { box-shadow: var(--_ambient, 0 0 20px var(--ris-accent-glow), inset 0 0 0 1px var(--ris-on-accent)); }
+
+@media (forced-colors: active) { .ris-deco, .ris-offset::before { display: none; } }
+@media (prefers-contrast: more) { .ris-deco, .ris-offset::before { display: none; } }
 
 /* ----------------------------------------------------------------------------
    REDUCED MOTION — static fallbacks that keep the aesthetic.

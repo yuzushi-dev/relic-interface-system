@@ -23,7 +23,7 @@
    crimson→black gradient, scanlines+grain, data chrome (serial/hex/binary).
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap');
+/* Chakra Petch is bundled: see ris-fonts.css, imported by ris-tokens.css */
 
 /* ----------------------------------------------------------------------------
    1. TOKEN OVERRIDE — AA-tempered palette + structural red.
@@ -42,6 +42,7 @@
   --ris-line:        #6e2d38;
   --ris-line-strong: #9a3a48;
   --ris-line-faint:  #3a1820;
+  --ris-control-line: #a8606c;
   --ris-scanline:    rgba(255,40,70,0.05);
 
   /* Text: cool white with subtle warm tint */
@@ -75,7 +76,7 @@
   --ris-orange-glow:  rgba(255,146,48,0.16); --ris-orange-line:  rgba(255,146,48,0.48);
 
   /* Display typography → wide techno (body/mono untouched for legibility) */
-  --ris-font-display: 'Chakra Petch', 'Rajdhani', system-ui, sans-serif;
+  --ris-font-display: 'Chakra Petch', system-ui, sans-serif;
 
   /* Wider glow: skin raises glow token radius */
   --ris-glow-accent: 0 0 0 1px var(--ris-accent-line), 0 0 22px var(--ris-accent-glow);
@@ -127,12 +128,12 @@
 [data-skin="cyber"]:not([data-theme="light"]) .ris-topbar {
   background: color-mix(in srgb, var(--ris-surface-1) 92%, transparent);
   border-bottom: 1px solid var(--ris-red-fill);
-  box-shadow: 0 1px 0 var(--ris-red-fill), 0 8px 22px -8px var(--ris-red-glow);
+  box-shadow: var(--_ambient, 0 1px 0 var(--ris-red-fill), 0 8px 22px -8px var(--ris-red-glow));
 }
 [data-skin="cyber"][data-theme="light"] .ris-topbar {
   background: color-mix(in srgb, var(--ris-surface-1) 96%, transparent);
   border-bottom: 1.5px solid #1b6b80;
-  box-shadow: 0 1px 4px rgba(27, 107, 128, 0.12);
+  box-shadow: var(--_ambient, 0 1px 4px rgba(27, 107, 128, 0.12));
 }
 
 [data-skin="cyber"]:not([data-theme="light"]) .ris-rail,
@@ -143,9 +144,9 @@
 
 /* Primary button: accent glow in dark */
 [data-skin="cyber"]:not([data-theme="light"]) .ris-btn--primary {
-  box-shadow: 0 0 0 1px var(--ris-accent-line), 0 0 16px var(--ris-accent-glow);
+  box-shadow: var(--_ambient, 0 0 0 1px var(--ris-accent-line), 0 0 16px var(--ris-accent-glow));
 }
-[data-skin="cyber"]:not([data-theme="light"]) .ris-btn--primary:hover { box-shadow: 0 0 0 1px var(--ris-on-accent), 0 0 22px var(--ris-accent-glow); }
+[data-skin="cyber"]:not([data-theme="light"]) .ris-btn--primary:hover { box-shadow: var(--_ambient, 0 0 0 1px var(--ris-on-accent), 0 0 22px var(--ris-accent-glow)); }
 
 /* Selection: solid fill in dark; cyan ink in light */
 [data-skin="cyber"]:not([data-theme="light"]) .ris-table tbody tr[data-selected="true"] {
@@ -214,7 +215,7 @@
   box-shadow: var(--ris-elev-2), 0 0 14px var(--ris-yellow-glow);
 }
 [data-skin="cyber"][data-theme="light"] .ris-tip::after {
-  border-color: #8a5a12;
+  border-color: #80520f;
   color: var(--ris-fg1);
   background: #ffffff;
   box-shadow: var(--ris-elev-2);
@@ -259,17 +260,17 @@
 /* Serial / codici device — PROTOCOL 6520-A44, TRN_TLCAS_8D0095 ... */
 [data-skin="cyber"]:not([data-theme="light"]) .ris-serial {
   font-family: var(--ris-font-mono);
-  font-size: 9px; font-weight: 500;
+  font-size: 11px; font-weight: 500;
   letter-spacing: var(--ris-track-wide);
   text-transform: uppercase;
-  color: var(--ris-red-dim);
+  color: color-mix(in srgb, var(--ris-red) 88%, var(--ris-bg));
   line-height: 1.45;
 }
 [data-skin="cyber"]:not([data-theme="light"]) .ris-serial b { color: var(--ris-red); font-weight: 600; }
 
 [data-skin="cyber"][data-theme="light"] .ris-serial {
   font-family: var(--ris-font-mono);
-  font-size: 9px; font-weight: 500;
+  font-size: 11px; font-weight: 500;
   letter-spacing: var(--ris-track-wide);
   text-transform: uppercase;
   color: #216270;
@@ -343,7 +344,6 @@
   padding: 10px 14px;
   background: var(--ris-surface-1);
   border: 1px solid var(--ris-line);
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
   transition: background var(--ris-dur-fast) var(--ris-ease), box-shadow var(--ris-dur-fast) var(--ris-ease);
 }
 [data-skin="cyber"] .ris-listrow + .ris-listrow { margin-top: 6px; }
@@ -434,7 +434,7 @@
   /* Bottomnav */
   [data-skin="cyber"]:not([data-theme="light"]) .ris-bottomnav {
     border-top: 1px solid var(--ris-red-fill);
-    box-shadow: 0 -1px 0 var(--ris-red-fill), 0 -8px 22px -8px var(--ris-red-glow);
+    box-shadow: var(--_ambient, 0 -1px 0 var(--ris-red-fill), 0 -8px 22px -8px var(--ris-red-glow));
   }
   [data-skin="cyber"]:not([data-theme="light"]) .ris-bottomnav .ris-nav-link[aria-current="page"],
   [data-skin="cyber"]:not([data-theme="light"]) .ris-bottomnav .ris-nav-link[data-active="true"] {
@@ -443,7 +443,7 @@
 
   [data-skin="cyber"][data-theme="light"] .ris-bottomnav {
     border-top: 1.5px solid #1b6b80;
-    box-shadow: 0 -1px 4px rgba(27, 107, 128, 0.10);
+    box-shadow: var(--_ambient, 0 -1px 4px rgba(27, 107, 128, 0.10));
   }
   [data-skin="cyber"][data-theme="light"] .ris-bottomnav .ris-nav-link[aria-current="page"],
   [data-skin="cyber"][data-theme="light"] .ris-bottomnav .ris-nav-link[data-active="true"] {
@@ -515,3 +515,6 @@
 @media (prefers-reduced-motion: reduce) {
   [data-skin="cyber"] * { transition-duration: 0.01ms !important; }
 }
+
+[data-skin="cyber"] .ris-listrow[data-selected="true"]:focus-visible { outline: 2px solid var(--ris-fg1); outline-offset: -4px; }
+[data-skin="cyber"][data-theme="light"] .ris-listrow[data-selected="true"]:focus-visible { outline-color: var(--ris-fg-invert); }

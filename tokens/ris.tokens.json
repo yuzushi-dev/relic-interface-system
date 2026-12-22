@@ -13,12 +13,13 @@
     "line": {
       "default": { "$type": "color", "$value": "#2a343b", "$extensions": { "ris.light": "#c3ccd2" } },
       "strong":  { "$type": "color", "$value": "#3b4750", "$extensions": { "ris.light": "#9aa7b0" } },
+      "control": { "$type": "color", "$value": "#6f7e88", "$extensions": { "ris.light": "#667680" }, "$description": "edge of inputs, checks and switches: 3:1 on every surface" },
       "faint":   { "$type": "color", "$value": "#1a2126", "$extensions": { "ris.light": "#dde3e7" } }
     },
     "fg": {
       "fg1": { "$type": "color", "$value": "#e6ebe8", "$extensions": { "ris.light": "#11181c" } },
       "fg2": { "$type": "color", "$value": "#aab4b2", "$extensions": { "ris.light": "#3d4a52" } },
-      "fg3": { "$type": "color", "$value": "#98a3a5", "$extensions": { "ris.light": "#5d6b74" } },
+      "fg3": { "$type": "color", "$value": "#98a3a5", "$extensions": { "ris.light": "#55626b" } },
       "fg4": { "$type": "color", "$value": "#4a555b", "$extensions": { "ris.light": "#97a4ad" }, "$description": "disabled/placeholder only — below AA by design" },
       "invert": { "$type": "color", "$value": "#07090a", "$extensions": { "ris.light": "#f6f8f8" } }
     },
@@ -34,12 +35,12 @@
     },
     "accent": {
       "$description": "Contextual: dark value / light ink value.",
-      "yellow":  { "$type": "color", "$value": "#e6a23c", "$extensions": { "ris.light": "#8a5a12" } },
+      "yellow":  { "$type": "color", "$value": "#e6a23c", "$extensions": { "ris.light": "#80520f" } },
       "cyan":    { "$type": "color", "$value": "#6fb3c9", "$extensions": { "ris.light": "#216270" } },
-      "red":     { "$type": "color", "$value": "#da6171", "$extensions": { "ris.light": "#b52f3d" } },
+      "red":     { "$type": "color", "$value": "#e27786", "$extensions": { "ris.light": "#b52f3d" } },
       "green":   { "$type": "color", "$value": "#5fae84", "$extensions": { "ris.light": "#1f6e47" } },
       "violet":  { "$type": "color", "$value": "#938ac8", "$extensions": { "ris.light": "#534a9e" } },
-      "magenta": { "$type": "color", "$value": "#b274c0", "$extensions": { "ris.light": "#8a3f9a" } },
+      "magenta": { "$type": "color", "$value": "#bd84ca", "$extensions": { "ris.light": "#8a3f9a" } },
       "orange":  { "$type": "color", "$value": "#d08a4e", "$extensions": { "ris.light": "#925312" } }
     },
     "brand": {
@@ -102,7 +103,7 @@
   },
   "layout": {
     "topbarHeight":    { "$type": "dimension", "$value": "52px" },
-    "railWidth":       { "$type": "dimension", "$value": "64px" },
+    "railWidth":       { "$type": "dimension", "$value": "72px" },
     "bottomnavHeight": { "$type": "dimension", "$value": "60px" },
     "contentMax":      { "$type": "dimension", "$value": "1280px" },
     "breakpointMobile":{ "$type": "dimension", "$value": "768px" }
@@ -143,7 +144,7 @@
         }
       },
       "font": {
-        "display": { "$type": "fontFamily", "$value": ["Chakra Petch", "Rajdhani", "system-ui", "sans-serif"] }
+        "display": { "$type": "fontFamily", "$value": ["Chakra Petch", "system-ui", "sans-serif"] }
       }
     }
   }

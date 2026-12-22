@@ -1,9 +1,9 @@
-# @relic-ui/react (v2.8.1)
+# @relic-ui/react (v2.9.0)
 
 > **Tactical Cyber React + TypeScript UI Kit for Relic Interface System (RIS v2)**.
 > Built for high-density forensic instruments, biometric telemetry, and cyberpunk operational HUDs.
 
-[![Version](https://img.shields.io/badge/version-2.8.1-e6a23c.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-2.9.0-e6a23c.svg)](package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-6fb3c9.svg)](tsconfig.json)
 [![WCAG](https://img.shields.io/badge/WCAG-2.2_AA-5fae84.svg)](GUIDELINES.md)
 [![Motion](https://img.shields.io/badge/Motion-Zero_Reflow-d45565.svg)](GUIDELINES.md)
@@ -17,7 +17,7 @@
   - **80ms Active Snap**: `:active { transform: scale(0.97); }` with `--ris-ease-snap` for instantaneous tactile feedback.
   - **Zero Layout Reflow**: Smooth accordion expand/collapse driven by CSS Grid (`grid-template-rows: 0fr → 1fr`) at 60fps without JavaScript height queries.
   - **No Ease-In on Enter**: Strictly uses `--ris-ease-out` / `--ris-ease-snap`; entering overlays scale from `0.96`, never from `0`.
-- **WCAG 2.2 AA Certified**: Rigorous contrast ratios (≥4.5:1), keyboard focus navigation, full ARIA roles, and dual-channel status indicators (dot/shape + copy).
+- **Built to WCAG 2.2 AA**: token contrast measured by script in every theme and brand, visible focus, keyboard patterns from the ARIA APG tested with axe, and states always written as well as coloured.
 - **Tactical Telemetry Charts**: Built-in SVG data visualizers (`LineChart`, `BarChart`, `GaugeChart`, `Sparkline`, `EegWaveform`) with `ResizeObserver` responsiveness, pointer scrubbing callbacks, and leak-free auto-cleanup.
 
 ---
@@ -521,6 +521,48 @@ import {
 />
 ```
 
+### 11. Data entry
+
+```tsx
+<Combobox label="Location" options={[{ value: 'n', label: 'North' }]} clearable onChange={setPlace} />
+<DatePicker label="Session date" min="2026-01-01" onChange={setDate} />   {/* ISO strings, no time zone shift */}
+<RadioGroup legend="Sync" options={[{ value: 'auto', label: 'Every 3 hours' }]} defaultValue="auto" />
+<Slider label="Threshold" min={60} max={200} formatValue={(v) => `${v} bpm`} />
+<Dropzone label="Drop a recording" hint="CSV, max 2 MB" accept=".csv" maxSize={2e6} onFiles={upload} onReject={explain} />
+```
+
+All of them work controlled (`value`) or uncontrolled (`defaultValue`), except `Dropzone`, which only reports files.
+
+### 12. Popups and commands
+
+```tsx
+<Menu label="Actions" items={[{ id: 'del', label: 'Delete', danger: true, onSelect: remove }]} />
+<Popover trigger="Filters" label="Filters">…</Popover>
+<Tooltip content="Sends the last 24 hours"><Button>Export</Button></Tooltip>
+
+const [open, setOpen] = useState(false);
+useCommandPaletteHotkey(useCallback(() => setOpen((o) => !o), []));   // Ctrl/Cmd + K
+<CommandPalette open={open} onOpenChange={setOpen} items={commands} />
+```
+
+Popups render in `<body>`, flip at the viewport edge, and close on Escape and outside click. Escape returns focus to the trigger. An outside click leaves focus on the element you clicked, or returns it to the trigger when you clicked empty page. With several layers open, Escape and Tab belong to the top one.
+
+### 13. Navigation and structure
+
+`Breadcrumb`, `Pagination`, `Stepper`, `Tree` (arrow keys, type-ahead, `*` opens siblings).
+
+### 14. Status
+
+```tsx
+<SignalPanel signal="stale" age="Last reading 14 minutes ago" title="Heart rate">62 bpm</SignalPanel>
+<Meter label="Load" value={62} />  <SegMeter label="Signal" value={3} max={5} segments={5} />
+<Progress label="Upload" value={40} />   {/* omit value for indeterminate */}
+<SkeletonGroup><Skeleton style={{ height: 14 }} /></SkeletonGroup>
+<EmptyState title="No sessions yet" action={<Button>New session</Button>} />
+```
+
+`SignalPanel` always writes the state and the age: the interference is only an echo. To translate the overlays, set `closeLabel` on `Modal` and `Sheet` and `escLabel` on `CommandPalette`.
+
 ---
 
 ## 🎨 Token & Theme Integration
@@ -533,6 +575,12 @@ Relic Interface System components natively inherit variables set on `<html>`:
 
 <!-- Technical Drafting Blueprint Light Mode (WCAG AA Compliant) -->
 <html data-theme="light" data-brand="relic" data-skin="cyber">
+```
+
+### Noise and density
+
+```html
+<html data-noise="calm" data-density="compact">   <!-- calm | tactical | overdrive · compact | standard | touch | auto -->
 ```
 
 ### Supported Brands

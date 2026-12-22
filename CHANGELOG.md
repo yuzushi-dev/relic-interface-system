@@ -1,5 +1,39 @@
 # Changelog — RIS
 
+## 2.9.0 — 2026-12-22
+
+**Migration**
+- Replace `clip-path: none` on `.ris-panel` with `.ris-panel--flat`. `.ris-select` now uses `min-height: var(--ris-control-h)` instead of a fixed height. The navigation rail is 72px wide.
+
+**Accessibility and foundations**
+- Focus ring, glow and diagonal border are no longer cut off by the chamfer (`corner-shape: bevel`, with the previous `clip-path` look as fallback). `--ris-cut` and `.ris-panel--cut-sm|lg` set the size.
+- New `--ris-control-line` for the edges of controls (≥3:1). Light theme `--ris-yellow`, `--ris-fg3` and dark `--ris-red`, `--ris-magenta` adjusted: they fell below 4.5:1 on some surfaces.
+- Text below 11px raised to 11px. `prefers-contrast` and `forced-colors` supported.
+- A closed `.ris-drawer` or accordion panel no longer keeps its controls in the tab order.
+- `scripts/check-contrast.mjs` measures every skin, theme and brand. The Motion Lab shows live measurements instead of typed figures.
+- Fonts are self-hosted (`css/fonts/`, `css/ris-fonts.css`), no Google Fonts request. Rajdhani removed.
+
+**New layers**
+- `data-noise="calm|tactical|overdrive"`, `data-density="compact|standard|touch|auto"`, `data-signal="live|stale|lost"`.
+
+**React**
+- New: `Breadcrumb`, `Combobox`, `CommandPalette`, `DatePicker`, `Dropzone`, `EmptyState`, `Menu`, `Meter`, `Pagination`, `Popover`, `Progress`, `RadioGroup`, `SegMeter`, `SignalPanel`, `Skeleton`, `SkeletonGroup`, `Slider`, `Stepper`, `Tooltip`, `Tree`.
+- `Panel` draws its chamfer with classes instead of an inline `clip-path`.
+- `Modal`, `Sheet`, `CommandPalette` and the popups share one stack: Escape and Tab belong to the top layer, page scroll is released only when the last one closes, and focus returns to the opener. They also work inside a shadow root.
+- `Modal` and `Sheet` accept `closeLabel`, `CommandPalette` accepts `escLabel`.
+- Test runner added (`npm test`: types, behaviour, axe).
+
+**Forensic Dashboard**
+- Uses the kit's stylesheet instead of its own copy. Works from 320px, in every theme and brand, with keyboard and touch; the brand switcher moves to the side rail when the top bar is narrow.
+- No longer fails when the browser blocks site data or uses a locale other than the server's.
+
+**Figma Studio Kit**
+- Light yellow and grey, dark red and magenta aligned with the CSS.
+
+**Documentation**
+- Removed classes that no longer exist (`.ris-glitch`, `.ris-crt`, `.ris-noise`, `.ris-signal-lost`, `.ris-poweron`).
+- `css/` is the only source: `node scripts/build-css.mjs` refreshes `docs/css/` and `react/`.
+
 ## 2.8.1 — 2026-12-22
 
 - Packaging cleanup: `LICENSE_PRO.md` added to the Forensic Dashboard package, Dockerfile builds from `packages/`.

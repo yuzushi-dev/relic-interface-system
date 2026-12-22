@@ -20,10 +20,10 @@ The **Relic Interface System (RIS v2) Figma UI Kit** translates the forensic-gra
 * **Brand Taxonomy**:
   * **Relic** (Default): Yellow CTA (`#e6a23c`) / Cyan telemetry (`#6fb3c9`).
   * **BioHub**: Cyan data (`#6fb3c9`) / Green biofeedback (`#5fae84`).
-  * **Omnikon**: Red biometric auth (`#da6171`) / Yellow CTA (`#e6a23c`).
+  * **Omnikon**: Red biometric auth (`#e27786`) / Yellow CTA (`#e6a23c`).
   * **Neutral**: Violet archival (`#938ac8`) / Cyan secondary (`#6fb3c9`).
 * **Case-Context Skins**:
-  * **Sealed Dossier**: Evidentiary red (`#cf5e6b`) on cold graphite (`#120e12`).
+  * **Sealed Dossier**: Evidentiary red (`#d67582`) on cold graphite (`#120e12`).
   * **Field Collection**: Sodium amber (`#d99a4a`) on warm anthracite (`#14120e`).
   * **Night Archive**: Deep orchid (`#be7ecf`) on purple graphite (`#130f1e`).
   * **Tactical Cyber HUD**: Structural red lines (`#6e2d38`), crimson near-black surfaces (`#070406`), and saturated neon accents (`#ff4d62`, `#3df0ff`, `#34f08c`, `#ffd83a`).

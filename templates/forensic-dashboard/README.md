@@ -8,7 +8,7 @@
 
 # Relic Forensic Dashboard (Pro Template)
 
-### Production-ready Next.js 14 App Router application built on Relic Interface System (RIS v2.8.1).
+### Production-ready Next.js 14 App Router application built on Relic Interface System (RIS v2.9.0).
 ### Tactical Cyber HUD · Real-Time Telemetry · Zero Reflow · Docker Production Ready.
 
 [![Template: Commercial](https://img.shields.io/badge/SKU-Turnkey%20Template%20%2449-6fb3c9.svg?style=flat-square)](https://buy.polar.sh/polar_cl_gil36kSbuzIuyVTz8vJibFbjCeW6z5mB8h31j04C4Qs)
@@ -62,7 +62,7 @@ Unlike generic SaaS dashboard templates, it avoids fake random numbers and decor
 
 When you purchase the Forensic Dashboard on [Polar.sh](https://buy.polar.sh/polar_cl_gil36kSbuzIuyVTz8vJibFbjCeW6z5mB8h31j04C4Qs), you receive instant access through two delivery channels:
 
-1. **Instant ZIP Download (`RIS-v2.8.1-Forensic-Dashboard.zip`)**:
+1. **Instant ZIP Download (`RIS-v2.9.0-Forensic-Dashboard.zip`)**:
    - Complete, self-contained project archive.
    - Extract anywhere, run `npm install && npm run dev`, and start building immediately.
 2. **Private Repository Access (`yuzushi-dev/relic-pro`)**:

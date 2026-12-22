@@ -46,10 +46,10 @@ val RisFgInvert = Color(0xFF07090A)
 // Contextual accents (dark)
 val RisYellow = RisYellowFill
 val RisCyan = RisCyanFill
-val RisRed = Color(0xFFDA6171) // #d45565 fails AA on Surface3
+val RisRed = Color(0xFFE27786) // AA on every surface, menus included
 val RisGreen = RisGreenFill
 val RisViolet = Color(0xFF938AC8) // #8479be fails AA on Surface3
-val RisMagenta = RisMagentaFill
+val RisMagenta = Color(0xFFBD84CA) // AA on Surface4
 val RisOrange = RisOrangeFill
 
 // Dim variants
@@ -90,11 +90,11 @@ object RisLight {
 
     val Fg1 = Color(0xFF11181C)
     val Fg2 = Color(0xFF3D4A52)
-    val Fg3 = Color(0xFF5D6B74)
+    val Fg3 = Color(0xFF55626B)
     val Fg4 = Color(0xFF97A4AD)
     val FgInvert = Color(0xFFF6F8F8)
 
-    val Yellow = Color(0xFF8A5A12)
+    val Yellow = Color(0xFF80520F)
     val Cyan = Color(0xFF216270)
     val Red = Color(0xFFB52F3D)
     val Green = Color(0xFF1F6E47)

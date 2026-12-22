@@ -8,7 +8,7 @@ import androidx.compose.ui.unit.sp
 /**
  * RELIC INTERFACE SYSTEM — Compose typography tokens.
  * Default font fallbacks map to monospace/sans-serif so it works out-of-the-box.
- * Consumers can provide their own FontFamilies (e.g. Chakra Petch, Rajdhani, JetBrains Mono).
+ * Consumers can provide their own FontFamilies (e.g. Chakra Petch, JetBrains Mono).
  */
 
 val RisDisplayFont: FontFamily = FontFamily.SansSerif

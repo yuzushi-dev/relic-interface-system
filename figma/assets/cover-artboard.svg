@@ -1,6 +1,6 @@
 <svg width="1920" height="1080" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
   <!-- ===================================================================== -->
-  <!-- RELIC INTERFACE SYSTEM (RIS v2.8.1) — OFFICIAL STORE & COMMUNITY COVER -->
+  <!-- RELIC INTERFACE SYSTEM (RIS v2.9.0) — OFFICIAL STORE & COMMUNITY COVER -->
   <!-- 1920x1080 (16:9) Cover Artwork: Cybernetic Brutalist UI & Telemetry HUD -->
   <!-- ===================================================================== -->
 
@@ -178,9 +178,9 @@
 
     <!-- Target 3: Red Beacon -->
     <g transform="translate(190, 110)">
-      <rect x="-8" y="-8" width="16" height="16" stroke="#da6171" stroke-width="1.5" fill="#da6171" fill-opacity="0.2" />
-      <circle cx="0" cy="0" r="2" fill="#da6171" />
-      <text x="14" y="4" fill="#da6171" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700">EVID-LOCK</text>
+      <rect x="-8" y="-8" width="16" height="16" stroke="#e27786" stroke-width="1.5" fill="#e27786" fill-opacity="0.2" />
+      <circle cx="0" cy="0" r="2" fill="#e27786" />
+      <text x="14" y="4" fill="#e27786" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700">EVID-LOCK</text>
     </g>
 
     <!-- Degree Calibrations -->
@@ -259,7 +259,7 @@
     <polygon points="0,0 260,0 270,10 270,140 10,140 0,130" 
              fill="#141a1e" stroke="#2a343b" stroke-width="1.5" />
     
-    <rect x="16" y="16" width="3" height="14" fill="#da6171" />
+    <rect x="16" y="16" width="3" height="14" fill="#e27786" />
     <text x="26" y="28" fill="#98a3a5" font-family="'Archivo', sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.1em">BIOMETRICS // OMNIKON</text>
     
     <text x="24" y="78" fill="#e6ebe8" font-family="'Archivo', sans-serif" font-size="36" font-weight="800">74 <tspan fill="#98a3a5" font-size="14" font-weight="500">BPM</tspan></text>
@@ -312,13 +312,13 @@
       SYSTEM
     </text>
 
-    <!-- Version & Tier Badge (RIS v2.8.1 PRO STUDIO) -->
+    <!-- Version & Tier Badge (RIS v2.9.0 PRO STUDIO) -->
     <g transform="translate(0, 230)">
       <polygon points="0,0 300,0 310,10 310,48 10,48 0,38" fill="#e6a23c" />
       <polygon points="3,3 297,3 307,13 307,45 13,45 3,35" fill="#07090a" />
       <circle cx="24" cy="24" r="5" fill="#e6a23c" filter="url(#glow-amber)" />
       <text x="38" y="30" fill="#e6a23c" font-family="'Chakra Petch', sans-serif" font-size="18" font-weight="700" letter-spacing="0.12em">
-        RIS v2.8.1 PRO STUDIO
+        RIS v2.9.0 PRO STUDIO
       </text>
     </g>
 
@@ -361,7 +361,7 @@
       <!-- Badge 4 -->
       <g transform="translate(690, 0)">
         <polygon points="0,0 210,0 216,6 216,38 6,38 0,32" fill="#0f1316" stroke="#2a343b" stroke-width="1.2" />
-        <rect x="12" y="10" width="3" height="18" fill="#da6171" />
+        <rect x="12" y="10" width="3" height="18" fill="#e27786" />
         <text x="22" y="24" fill="#e6ebe8" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="700">45° CHAMFER CUTS</text>
       </g>
     </g>

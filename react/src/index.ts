@@ -1,5 +1,5 @@
 /**
- * @relic-ui/react v2.8.1
+ * @relic-ui/react v2.9.0
  * Relic Interface System — Tactical Cyber React + TypeScript UI Kit.
  *
  * Fully typed, WCAG 2.2 AA compliant, tactical zero-reflow motion principles.
@@ -80,6 +80,48 @@ export type { TableProps, TableColumn } from './components/Table.js';
 
 export { Alert } from './components/Alert.js';
 export type { AlertProps, AlertVariant } from './components/Alert.js';
+
+// Navigation & flow
+export { Breadcrumb } from './components/Breadcrumb.js';
+export type { BreadcrumbProps, BreadcrumbItem } from './components/Breadcrumb.js';
+export { Pagination } from './components/Pagination.js';
+export type { PaginationProps } from './components/Pagination.js';
+export { Stepper } from './components/Stepper.js';
+export type { StepperProps } from './components/Stepper.js';
+export { Tree } from './components/Tree.js';
+export type { TreeProps, TreeNode } from './components/Tree.js';
+
+// Popups
+export { Tooltip } from './components/Tooltip.js';
+export type { TooltipProps } from './components/Tooltip.js';
+export { Popover } from './components/Popover.js';
+export type { PopoverProps } from './components/Popover.js';
+export { Menu } from './components/Menu.js';
+export type { MenuProps, MenuItem } from './components/Menu.js';
+export { CommandPalette, useCommandPaletteHotkey } from './components/CommandPalette.js';
+export type { CommandPaletteProps, CommandPaletteItem } from './components/CommandPalette.js';
+
+// Data entry
+export { RadioGroup } from './components/RadioGroup.js';
+export type { RadioGroupProps, RadioOption } from './components/RadioGroup.js';
+export { Slider } from './components/Slider.js';
+export type { SliderProps } from './components/Slider.js';
+export { Combobox } from './components/Combobox.js';
+export type { ComboboxProps, ComboboxOption } from './components/Combobox.js';
+export { DatePicker } from './components/DatePicker.js';
+export type { DatePickerProps } from './components/DatePicker.js';
+export { Dropzone } from './components/Dropzone.js';
+export type { DropzoneProps, RejectedFile } from './components/Dropzone.js';
+
+// Status & data
+export { SignalPanel } from './components/SignalPanel.js';
+export type { SignalPanelProps, SignalState } from './components/SignalPanel.js';
+export { Meter, SegMeter, Progress } from './components/Meter.js';
+export type { MeterProps, SegMeterProps, ProgressProps } from './components/Meter.js';
+export { Skeleton, SkeletonGroup } from './components/Skeleton.js';
+export type { SkeletonProps, SkeletonGroupProps } from './components/Skeleton.js';
+export { EmptyState } from './components/EmptyState.js';
+export type { EmptyStateProps } from './components/EmptyState.js';
 
 // Core utilities
 export { RisChartsCore } from './utils/risChartsCore.js';

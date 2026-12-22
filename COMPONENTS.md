@@ -1,7 +1,7 @@
 # RIS v2 — Components Reference
 
 Component usage guide. Each component details: classes, anatomy, required ARIA attributes, implementation notes.
-Live specimen: `docs/index.html` (serve the `cyber77/` directory via HTTP).
+Live specimen: `docs/index.html` (serve the repository root via HTTP).
 
 ## Layout Chrome
 
@@ -17,6 +17,7 @@ Live specimen: `docs/index.html` (serve the `cyber77/` directory via HTTP).
 
 - **`.ris-panel`** (+`--2`, `--flat`, `--accent`) — anatomy: `.ris-panel-head` /
   `.ris-panel-body` / `.ris-panel-foot`. Head with `.ris-h3` or `.ris-label`.
+- **Chamfer size**: `.ris-panel--cut-sm`, `.ris-panel--cut-lg`, or `--ris-cut: <length>` on the element.
 - **`.ris-bracket`** — accent corner L-brackets on `position:relative` elements. Used to highlight max 1 item per view.
 - **`.ris-grid--2/3/4`** — responsive grids; **`.ris-row`/`.ris-stack`/`.ris-wrap`** flex utilities.
 
@@ -49,7 +50,7 @@ help text `.ris-field-help`; error text `.ris-field-error` + `data-invalid` on f
 | Select | `.ris-select` | native, custom chevron |
 | Textarea | `.ris-textarea` | vertical resize |
 | Checkbox | `label.ris-checkbox > input[type=checkbox]` | label = hit target (≥24px) |
-| Radio | `label.ris-radio > input[type=radio]` | diamond clip; same hit target pattern |
+| Radio | `label.ris-radio > input[type=radio]` | diamond (rotated square); same hit target pattern |
 | Switch | `label.ris-switch > input[type=checkbox][role=switch]` | on = accent |
 | Slider | `input[type=range].ris-slider` | display live numeric value adjacent to label |
 
@@ -69,7 +70,7 @@ Sortable `th`: `aria-sort="ascending|descending"`. Numeric cells: `num` class
 - **Inline Alert**: `.ris-alert` + variants; icon + `.title` + message copy.
 - **Tooltip**: `.ris-tip[data-tip]` — renders on hover AND focus-visible; supplementary text only, never critical copy.
 - **Menu**: `.ris-menu` > `.ris-menu-item` (+`--danger`), separator `.ris-menu-sep[role=separator]`.
-  For interactive dropdowns: `role="menu"/"menuitem"` + arrow key handling managed by application.
+  For interactive dropdowns: `role="menu"/"menuitem"` + arrow keys. In React use `Menu`, which handles both.
 
 ## Secondary Navigation
 
@@ -99,9 +100,12 @@ Sortable `th`: `aria-sort="ascending|descending"`. Numeric cells: `num` class
 - **Drawer** `.ris-drawer[data-open]` + `.ris-drawer-backdrop` —
   `role="dialog" aria-modal` + dismiss via Esc/backdrop identical to modal dialogs.
 - **Command palette** `.ris-cmdk` (input + `.ris-cmdk-list` > `.ris-cmdk-item`) —
-  selection `aria-selected`; arrow key navigation managed by application.
-- **Dropzone** `.ris-dropzone[data-drag]` — `role="button"` + `tabindex="0"`,
+  items `role="option"` inside `role="listbox"`, selection `aria-selected`. In React use `CommandPalette`.
+- **Dropzone** `.ris-dropzone[data-drag]` around a real `<input type="file">`,
   format/size constraints indicated in `.hint`.
+- **Popups** (`css/ris-advanced.css`): `.ris-tooltip`, `.ris-popover`, `.ris-combobox-popup`, `.ris-calendar`.
+  Positioning, focus and dismissal come from the React components.
+- **Tree** `.ris-tree[role=tree]` > `.ris-tree-item[role=treeitem]` > `.ris-tree-row` (`.ris-tree-toggle`, `.ris-tree-label`) + `.ris-tree-group[role=group]`.
 
 ## Loading and Empty Feedback
 
@@ -131,26 +135,38 @@ triggered on viewport scroll.
 | `RisCharts.intraday(el, points, opts)` | Daily trend with baseline band, peak markers & HUD scrubber | `[{t,v}]`, `baseline:{median,lo,hi}`, `peakThreshold`, `unit`, `hourStep`, `color`, `interactive` |
 | `RisCharts.replay(elOrSvg)` | Replays entrance animations on command | accepts SVG or container element |
 
-## FX — Glitch / CRT (`css/ris-fx.css`)
+## Noise, Density, Signal
 
-Optional, decorative, opt-in layer. Rules: max **1 hero glitch per view**;
-CRT on shell/panel, never behind dense copy; FX never conveys state or meaning
-(WCAG 1.4.1); all FX deactivate or degrade to static under reduced-motion.
+One attribute each, on `<html>` or any container; the nearest one wins.
+
+- **`data-noise="calm|tactical|overdrive"`** (`css/ris-fx.css`) drives decoration only.
+  Stage: `.ris-stage`. Layers, always `<i aria-hidden="true">`: `.ris-deco--scan`, `--barcode`
+  (from `tactical`); `--hazard`, `--slab`, `--ghost`, `--tear` (`overdrive` only).
+  `.ris-offset[data-text]` prints a misregistered copy behind a heading; the real text is untouched.
+  `.ris-stagger` shifts every other child by 10px without changing the reading order.
+- **`data-density="compact|standard|touch|auto"`** sets `--ris-control-h`, `--ris-control-h-sm`,
+  `--ris-row-y`, `--ris-pad`. Popups are rendered in `<body>`: set density on `<html>` if they must follow it.
+- **`data-signal="live|stale|lost"`** on `.ris-panel` or `.ris-kpi`. Required content: a
+  `.ris-signal-tag` with the state in words, and the age of the reading. The interference is
+  an echo of that text and disappears in forced colors.
+
+```html
+<div class="ris-panel" data-signal="stale">
+  <div class="ris-panel-head"><span class="ris-label">Heart rate</span><span class="ris-signal-tag">Stale</span></div>
+  <div class="ris-panel-body"><div class="ris-numeric">62</div><div class="ris-small">Last reading 14 minutes ago</div></div>
+</div>
+```
+
+## FX (`css/ris-fx.css`)
+
+Optional and decorative. Every effect has a static fallback under reduced motion.
 
 | Class | Effect |
 |---|---|
-| `.ris-glitch[data-text]` | RGB split + slice jitter (≤3 flashes/s — 2.3.1) |
-| `.ris-glitch--hover` | Glitch on hover only (0.45s one-shot) |
-| `.ris-crt` (+ child `.ris-crt-band`) | RGB phosphors + scanlines + vignette + sweep band |
-| `.ris-noise` | Analog static noise (SVG turbulence) for no-signal/empty states |
-| `.ris-signal-lost` | Horizontal jitter + chroma tear for error states |
-| `.ris-boot` | Staggered children reveal (power-on sequence) |
-| `.ris-poweron` | CRT power-on flash (one-shot) |
-| `.ris-glow-text` / `--2` / `.ris-glow-border` | Accent phosphor glow |
-| `.ris-pulse-glow` | Neon breathing pulse (armed/listening) |
-| `.ris-caret` | Blinking terminal cursor |
-| `.ris-data-updated` | Row/cell flash on data refresh (toggled via JS) |
-| `.ris-holo` | Holographic shimmer for brand marks |
+| `.ris-boot` | Staggered reveal of the children (one-shot) |
+| `.ris-caret` | Terminal caret |
+| `.ris-data-updated` | One flash on a refreshed row |
+| `.ris-glow-text`, `.ris-glow-border`, `.ris-pulse-glow`, `.ris-holo` | Opt-in glow |
 
 **Active / live states** — motion **always** accompanies a label or icon (never color alone,
 WCAG 1.4.1); static fallback recognizable under reduced-motion.

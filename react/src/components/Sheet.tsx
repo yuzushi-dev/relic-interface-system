@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState, useId } from 'react';
 import { createPortal } from 'react-dom';
+import { useDialog } from '../utils/dialog.js';
 
 export interface SheetProps {
   /** Whether the bottom sheet is currently open */
@@ -22,6 +23,8 @@ export interface SheetProps {
   closeOnBackdrop?: boolean;
   /** Whether to render the default tactical close button (default: true) */
   showCloseButton?: boolean;
+  /** Accessible name of the close button */
+  closeLabel?: string;
   /** Optional DOM container to portal the sheet into (defaults to document.body) */
   portalContainer?: HTMLElement | null;
   /** Additional CSS class for the sheet window */
@@ -29,15 +32,6 @@ export interface SheetProps {
   /** Inline styles for the sheet window */
   style?: React.CSSProperties;
 }
-
-const FOCUSABLE_SELECTORS = [
-  'button:not([disabled])',
-  '[href]',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-].join(', ');
 
 /**
  * Tactical Mobile Bottom Sheet component (`.ris-sheet`).
@@ -59,6 +53,7 @@ export const Sheet: React.FC<SheetProps> = ({
   closeOnEsc = true,
   closeOnBackdrop = true,
   showCloseButton = true,
+  closeLabel = 'Close sheet',
   portalContainer,
   className = '',
   style,
@@ -66,7 +61,6 @@ export const Sheet: React.FC<SheetProps> = ({
   const [mounted, setMounted] = useState(false);
   const [isDismissing, setIsDismissing] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
-  const previousActiveElement = useRef<HTMLElement | null>(null);
   const generatedId = useId();
   const titleId = `${generatedId}-sheet-title`;
 
@@ -80,73 +74,6 @@ export const Sheet: React.FC<SheetProps> = ({
     setMounted(true);
   }, []);
 
-  // Scroll lock and focus restoration
-  useEffect(() => {
-    if (!open) return;
-
-    previousActiveElement.current = document.activeElement as HTMLElement | null;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const timer = setTimeout(() => {
-      if (!sheetRef.current) return;
-      const focusableElements = sheetRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTORS);
-      if (focusableElements.length > 0) {
-        focusableElements[0]?.focus();
-      } else {
-        sheetRef.current.focus();
-      }
-    }, 50);
-
-    return () => {
-      clearTimeout(timer);
-      document.body.style.overflow = originalOverflow;
-      if (previousActiveElement.current && typeof previousActiveElement.current.focus === 'function') {
-        previousActiveElement.current.focus();
-      }
-    };
-  }, [open]);
-
-  // ESC key listener & focus trap
-  useEffect(() => {
-    if (!open) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (closeOnEsc && e.key === 'Escape') {
-        e.preventDefault();
-        handleDismiss();
-        return;
-      }
-
-      if (e.key === 'Tab') {
-        if (!sheetRef.current) return;
-        const focusable = Array.from(sheetRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTORS));
-        if (focusable.length === 0) {
-          e.preventDefault();
-          return;
-        }
-
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-
-        if (e.shiftKey) {
-          if (document.activeElement === first) {
-            e.preventDefault();
-            last?.focus();
-          }
-        } else {
-          if (document.activeElement === last) {
-            e.preventDefault();
-            first?.focus();
-          }
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, closeOnEsc]);
-
   const handleDismiss = () => {
     setIsDismissing(true);
     setTimeout(() => {
@@ -154,6 +81,8 @@ export const Sheet: React.FC<SheetProps> = ({
       onClose();
     }, 160);
   };
+
+  useDialog(sheetRef, open, closeOnEsc, handleDismiss);
 
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (closeOnBackdrop && e.target === e.currentTarget) {
@@ -294,17 +223,9 @@ export const Sheet: React.FC<SheetProps> = ({
               <button
                 type="button"
                 onClick={handleDismiss}
-                aria-label="Close sheet"
+                aria-label={closeLabel}
                 className="ris-btn ris-btn--ghost ris-btn--icon ris-btn--sm"
-                style={{
-                  width: 28,
-                  height: 28,
-                  minHeight: 28,
-                  padding: 0,
-                  fontSize: 14,
-                  fontFamily: 'var(--ris-font-mono)',
-                  marginLeft: 'auto',
-                }}
+                style={{ marginLeft: 'auto' }}
               >
                 ✕
               </button>

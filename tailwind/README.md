@@ -35,9 +35,7 @@ yarn add @relic-ui/tailwind
 Include the RIS typography stack in your HTML `<head>` or main CSS:
 
 ```html
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/ris-fonts.css">
 ```
 
 ---
@@ -269,7 +267,7 @@ Replicating a complete military/forensic tactical workstation:
         RELIC // OS
       </div>
       <span class="hidden md:inline font-mono text-xs text-fg3 border-l border-line pl-4">
-        v2.8.1-RELEASE
+        v2.9.0-RELEASE
       </span>
     </div>
 
