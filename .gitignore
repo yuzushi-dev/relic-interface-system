@@ -1,0 +1,71 @@
+# Dependencies & Packages
+node_modules/
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# Logs & Temporary Files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS Artifacts
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE & Editor Settings
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# Python & Tooling Scratchpads
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+scratch/
+
+# Internal Workspace, Local Agent & Superpower Environments
+.internal/
+.agents/
+.superpowers/
+.sando/
+.orca/
+docs/superpowers/
+
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Internal adversarial audits & buyer reports (do not publish)
+RIS_BUYER_AUDIT*.md
+AUDIT*.md
+
+# Internal Agent Rules & Development Context (local-only, untracked)
+CLAUDE.md
+AGENTS.md
+
+# Commercial Strategy & Private Assets (do not publish to public repo)
+docs/COMMERCIAL_PRICING.md
+commercial_licensing_strategy.md
+release_bundles/
+/pro/
+figma/code.js
+figma/tokens.json
+*.fig
+*.zip

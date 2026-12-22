@@ -1,0 +1,73 @@
+/* ==========================================================================
+   RELIC INTERFACE SYSTEM — EYEWEAR HUD (open source)
+   Optical contrast profiles and the motion used by the eyewear showcase.
+   ========================================================================== */
+
+@keyframes ris-square-blink {
+  0%, 49.9% { opacity: 1; }
+  50%, 100% { opacity: 0.25; }
+}
+
+@keyframes ris-audio-listen {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.35); opacity: 1; }
+}
+
+.ris-micro-pulse,
+.ris-micro-blink {
+  animation: ris-square-blink 1.2s step-end infinite;
+}
+
+.ris-micro-listen {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ris-audio-listen 1.2s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   OPTICAL WAVEGUIDE & EYEWEAR HUD CLASSES
+   Zero-reflow optical contrast profiles for MicroLED / see-through AR
+   ========================================================================== */
+
+.ris-eyewear-glass {
+  background: transparent !important;
+  color: var(--ris-accent);
+}
+
+.ris-eyewear-profile-phosphor {
+  --ris-eyewear-accent: #2fe48a;
+  --ris-eyewear-dim: rgba(47, 228, 138, 0.25);
+  color: #2fe48a;
+}
+
+.ris-eyewear-profile-amber {
+  --ris-eyewear-accent: #e6a23c;
+  --ris-eyewear-dim: rgba(230, 162, 60, 0.25);
+  color: #e6a23c;
+}
+
+.ris-eyewear-profile-cyan {
+  --ris-eyewear-accent: #6fb3c9;
+  --ris-eyewear-dim: rgba(111, 179, 201, 0.25);
+  color: #6fb3c9;
+}
+
+.ris-eyewear-profile-alert {
+  --ris-eyewear-accent: #ff2d3c;
+  --ris-eyewear-dim: rgba(255, 45, 60, 0.25);
+  color: #ff2d3c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ris-micro-pulse,
+  .ris-micro-blink,
+  .ris-micro-listen {
+    animation: none !important;
+  }
+}
+
+[data-motion="static"] .ris-micro-pulse,
+[data-motion="static"] .ris-micro-blink,
+[data-motion="static"] .ris-micro-listen {
+  animation: none !important;
+}

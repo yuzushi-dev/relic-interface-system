@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-brand="relic" data-skin="cyber">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RIS v2 — Relic Interface System · Design System</title>
+<script>
+(function() {
+  try {
+    var r = document.documentElement;
+    var b = localStorage.getItem('ris-brand');
+    if (b) r.dataset.brand = b;
+    var t = localStorage.getItem('ris-theme');
+    if (t) r.dataset.theme = t;
+    var s = localStorage.getItem('ris-skin');
+    if (s === 'off') delete r.dataset.skin;
+    else if (s === 'cyber') r.dataset.skin = 'cyber';
+  } catch (_) {}
+})();
+</script>
+<link rel="stylesheet" href="css/ris-tokens.css">
+<link rel="stylesheet" href="css/ris.css">
+<link rel="stylesheet" href="css/ris-fx.css">
+<link rel="stylesheet" href="css/ris-skin-cyber.css">
+<style>
+  /* Specimen-only chrome */
+  .spec-shell { max-width: 1240px; margin: 0 auto; padding: 76px 24px 96px; }
+  .spec-section { margin-bottom: 56px; }
+  .spec-section > h2 { margin: 0 0 6px; }
+  .spec-section > .ris-eyebrow { display: block; margin-bottom: 18px; }
+  .spec-demo { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 14px 0; }
+  .spec-col { display: flex; flex-direction: column; gap: 14px; max-width: 420px; }
+  .swatch { border: 1px solid var(--ris-line); }
+  .swatch .chip { height: 56px; }
+  .swatch .meta { padding: 8px 10px; background: var(--ris-surface-1); font-family: var(--ris-font-mono); font-size: 10px; color: var(--ris-fg3); line-height: 1.5; }
+  .swatch .meta b { color: var(--ris-fg1); display: block; font-weight: 500; }
+  .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; min-height: 480px; }
+  .icon-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 10px; background: var(--ris-surface-1); border: 1px solid var(--ris-line-faint); color: var(--ris-fg2); }
+  .icon-cell:hover { border-color: var(--ris-accent-line); color: var(--ris-accent); }
+  .icon-cell span { font-family: var(--ris-font-mono); font-size: 8.5px; color: var(--ris-fg3); word-break: break-all; text-align: center; }
+  .type-row { display: flex; align-items: baseline; gap: 18px; padding: 10px 0; border-bottom: 1px solid var(--ris-line-faint); }
+  .type-row code { font-family: var(--ris-font-mono); font-size: 10px; color: var(--ris-fg3); width: 110px; flex: 0 0 110px; }
+
+  /* In-page CLS prevention */
+  #swatches { min-height: 84px; }
+  .ris-panel-body:has([id^="ch-"]) { min-height: 140px; }
+  #ch-intraday, #ch-line, #ch-bars, #ch-wave, #ch-bands { min-height: 120px; }
+
+  @media (max-width: 768px) {
+    .spec-shell { padding: 72px 14px 84px; }
+  }
+</style>
+</head>
+<body class="ris ris-grid-bg">
+<a class="ris-skip-nav" href="#main">Skip to main content</a>
+
+<!-- ==========================================================================
+     INLINE TABLER ICONS SPRITE (MIT License) — Zero Cache / Zero Network Latency
+     ========================================================================== -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" id="ris-icon-sprite">
+  <!-- ==========================================================================
+       RELIC INTERFACE SYSTEM v2 — TABLER ICONS (MIT License)
+       24x24, stroke currentColor 1.75, round caps & joins, MIT License.
+       Usage: <svg class="ris-icon" aria-hidden="true"><use href="icons/ris-icons.svg#ris-NAME"/></svg>
+       Decorative icons: aria-hidden="true". Meaningful icons: role="img" + <title>.
+       ========================================================================== -->
+  <defs>
+    <style>
+      symbol { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <symbol id="ris-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l14 0" /> <path d="M5 12l6 6" /> <path d="M5 12l6 -6" /></symbol>
+  <symbol id="ris-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l14 0" /> <path d="M13 18l6 -6" /> <path d="M13 6l6 6" /></symbol>
+  <symbol id="ris-battery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h11a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2" /> <path d="M7 10l0 4" /> <path d="M10 10l0 4" /> <path d="M13 10l0 4" /></symbol>
+  <symbol id="ris-bed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M22 17v-3h-20" /> <path d="M2 8v9" /> <path d="M12 14h10v-2a3 3 0 0 0 -3 -3h-7v5" /></symbol>
+  <symbol id="ris-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /> <path d="M9 17v1a3 3 0 0 0 6 0v-1" /></symbol>
+  <symbol id="ris-bia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20l10 0" /> <path d="M6 6l6 -1l6 1" /> <path d="M12 3l0 17" /> <path d="M9 12l-3 -6l-3 6a3 3 0 0 0 6 0" /> <path d="M21 12l-3 -6l-3 6a3 3 0 0 0 6 0" /></symbol>
+  <symbol id="ris-blood-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546" /></symbol>
+  <symbol id="ris-bluetooth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l10 8l-5 4l0 -16l5 4l-10 8" /></symbol>
+  <symbol id="ris-body" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M5 20l5 -.5l1 -2" /> <path d="M18 20v-5h-5.5l2.5 -6.5l-5.5 1l1.5 2" /></symbol>
+  <symbol id="ris-bone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3a3 3 0 0 1 3 3a3 3 0 1 1 -2.12 5.122l-4.758 4.758a3 3 0 1 1 -5.117 2.297l0 -.177l-.176 0a3 3 0 1 1 2.298 -5.115l4.758 -4.758a3 3 0 0 1 2.12 -5.122l-.005 -.005" /></symbol>
+  <symbol id="ris-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4" /></symbol>
+  <symbol id="ris-bp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1l0 -10" /> <path d="M7 20h10" /> <path d="M9 16v4" /> <path d="M15 16v4" /> <path d="M7 10h2l2 3l2 -6l1 3h3" /></symbol>
+  <symbol id="ris-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8" /> <path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8" /> <path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5" /> <path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0" /> <path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5" /> <path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10" /></symbol>
+  <symbol id="ris-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /> <path d="M16 3v4" /> <path d="M8 3v4" /> <path d="M4 11h16" /> <path d="M11 15h1" /> <path d="M12 15v3" /></symbol>
+  <symbol id="ris-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2" /> <path d="M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></symbol>
+  <symbol id="ris-chart-bar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6" /> <path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10" /> <path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14" /> <path d="M4 20h14" /></symbol>
+  <symbol id="ris-chart-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19l16 0" /> <path d="M4 15l4 -6l4 2l4 -5l4 4" /></symbol>
+  <symbol id="ris-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></symbol>
+  <symbol id="ris-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6l6 -6" /></symbol>
+  <symbol id="ris-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6l6 6" /></symbol>
+  <symbol id="ris-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6l-6 6" /></symbol>
+  <symbol id="ris-chevron-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6 -6l6 6" /></symbol>
+  <symbol id="ris-chip-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8" /> <path d="M3 10l18 0" /> <path d="M7 15l.01 0" /> <path d="M11 15l2 0" /></symbol>
+  <symbol id="ris-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M12 7v5l3 3" /></symbol>
+  <symbol id="ris-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-12 12" /> <path d="M6 6l12 12" /></symbol>
+  <symbol id="ris-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878" /></symbol>
+  <symbol id="ris-cloud-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.897c0 -1.714 1.46 -3.104 3.26 -3.104c.275 -1.22 1.255 -2.215 2.572 -2.611c1.317 -.397 2.77 -.134 3.811 .69c1.042 .822 1.514 2.08 1.239 3.3h.693a2.42 2.42 0 0 1 2.425 2.414a2.42 2.42 0 0 1 -2.425 2.414h-8.315c-1.8 0 -3.26 -1.39 -3.26 -3.103" /> <path d="M12 13v3" /> <path d="M10 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M14 18h7" /> <path d="M3 18h7" /></symbol>
+  <symbol id="ris-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l-4 4l4 4" /> <path d="M17 8l4 4l-4 4" /> <path d="M14 4l-4 16" /></symbol>
+  <symbol id="ris-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666" /> <path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></symbol>
+  <symbol id="ris-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -12" /> <path d="M9 9h6v6h-6l0 -6" /> <path d="M3 10h2" /> <path d="M3 14h2" /> <path d="M10 3v2" /> <path d="M14 3v2" /> <path d="M21 10h-2" /> <path d="M21 14h-2" /> <path d="M14 21v-2" /> <path d="M10 21v-2" /></symbol>
+  <symbol id="ris-crosshair" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8v-2a2 2 0 0 1 2 -2h2" /> <path d="M4 16v2a2 2 0 0 0 2 2h2" /> <path d="M16 4h2a2 2 0 0 1 2 2v2" /> <path d="M16 20h2a2 2 0 0 0 2 -2v-2" /> <path d="M9 12l6 0" /> <path d="M12 9l0 6" /></symbol>
+  <symbol id="ris-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /> <path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /> <path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /> <path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /></symbol>
+  <symbol id="ris-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /> <path d="M4 6v6a8 3 0 0 0 16 0v-6" /> <path d="M4 12v6a8 3 0 0 0 16 0v-6" /></symbol>
+  <symbol id="ris-dna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3v1c-.01 3.352 -1.68 6.023 -5.008 8.014c-3.328 1.99 3.336 -2 .008 -.014c-3.328 1.99 -5 4.662 -5.008 8.014v1" /> <path d="M17 21.014v-1c-.01 -3.352 -1.68 -6.023 -5.008 -8.014c-3.328 -1.99 3.336 2 .008 .014c-3.328 -1.991 -5 -4.662 -5.008 -8.014v-1" /> <path d="M7 4h10" /> <path d="M7 20h10" /> <path d="M8 8h8" /> <path d="M8 16h8" /></symbol>
+  <symbol id="ris-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /> <path d="M7 11l5 5l5 -5" /> <path d="M12 4l0 12" /></symbol>
+  <symbol id="ris-dumbbell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h1" /> <path d="M6 8h-2a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h2" /> <path d="M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1" /> <path d="M9 12h6" /> <path d="M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1" /> <path d="M18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-2" /> <path d="M22 12h-1" /></symbol>
+  <symbol id="ris-ecg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4.5l1.5 -6l4 12l2 -9l1.5 3h4.5" /></symbol>
+  <symbol id="ris-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /> <path d="M13.5 6.5l4 4" /></symbol>
+  <symbol id="ris-eeg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2" /></symbol>
+  <symbol id="ris-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M12 8v4" /> <path d="M12 16h.01" /></symbol>
+  <symbol id="ris-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4" /> <path d="M11.5 21h-4.5a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v5m-5 6h7m-3 -3l3 3l-3 3" /></symbol>
+  <symbol id="ris-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /> <path d="M11 13l9 -9" /> <path d="M15 4h5v5" /></symbol>
+  <symbol id="ris-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></symbol>
+  <symbol id="ris-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828" /> <path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87" /> <path d="M3 3l18 18" /></symbol>
+  <symbol id="ris-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4" /> <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /></symbol>
+  <symbol id="ris-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227" /></symbol>
+  <symbol id="ris-fingerprint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18.9 7a8 8 0 0 1 1.1 5v1a6 6 0 0 0 .8 3" /> <path d="M8 11a4 4 0 0 1 8 0v1a10 10 0 0 0 2 6" /> <path d="M12 11v2a14 14 0 0 0 2.5 8" /> <path d="M8 15a18 18 0 0 0 1.8 6" /> <path d="M4.9 19a22 22 0 0 1 -.9 -7v-1a8 8 0 0 1 12 -6.95" /></symbol>
+  <symbol id="ris-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235" /></symbol>
+  <symbol id="ris-focus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 12a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0" fill="currentColor" /> <path d="M5 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /> <path d="M12 3l0 2" /> <path d="M3 12l2 0" /> <path d="M12 19l0 2" /> <path d="M19 12l2 0" /></symbol>
+  <symbol id="ris-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2" /></symbol>
+  <symbol id="ris-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" /></symbol>
+  <symbol id="ris-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M3.6 9h16.8" /> <path d="M3.6 15h16.8" /> <path d="M11.5 3a17 17 0 0 0 0 18" /> <path d="M12.5 3a17 17 0 0 1 0 18" /></symbol>
+  <symbol id="ris-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /> <path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /> <path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /> <path d="M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /></symbol>
+  <symbol id="ris-hand-chip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1l0 -2" /> <path d="M8 14a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M19 7v7a7 7 0 0 1 -14 0v-7" /> <path d="M12 14l.01 0" /></symbol>
+  <symbol id="ris-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" /></symbol>
+  <symbol id="ris-heart-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4.5l1.5 -6l4 12l2 -9l1.5 3h4.5" /></symbol>
+  <symbol id="ris-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M12 16v.01" /> <path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483" /></symbol>
+  <symbol id="ris-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l-2 0l9 -9l9 9l-2 0" /> <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /> <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" /></symbol>
+  <symbol id="ris-hrv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 13.572l-7.5 7.428l-2.896 -2.868m-6.117 -8.104a5 5 0 0 1 9.013 -3.022a5 5 0 1 1 7.5 6.572" /> <path d="M3 13h2l2 3l2 -6l1 3h3" /></symbol>
+  <symbol id="ris-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 8h.01" /> <path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12" /> <path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5" /> <path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3" /></symbol>
+  <symbol id="ris-implant" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a6 6 0 0 1 6 -6h6a6 6 0 0 1 6 6a6 6 0 0 1 -6 6h-6a6 6 0 0 1 -6 -6" /></symbol>
+  <symbol id="ris-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4" /> <path d="M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3" /></symbol>
+  <symbol id="ris-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M12 9h.01" /> <path d="M11 12h1v4h1" /></symbol>
+  <symbol id="ris-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0" /> <path d="M15 9h.01" /></symbol>
+  <symbol id="ris-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -8" /> <path d="M16 16v2a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2h2" /></symbol>
+  <symbol id="ris-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6" /> <path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /> <path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></symbol>
+  <symbol id="ris-linkedin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11v5" /> <path d="M8 8v.01" /> <path d="M12 16v-5" /> <path d="M16 16v-3a2 2 0 1 0 -4 0" /> <path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4l0 -10" /></symbol>
+  <symbol id="ris-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l11 0" /> <path d="M9 12l11 0" /> <path d="M9 18l11 0" /> <path d="M5 6l0 .01" /> <path d="M5 12l0 .01" /> <path d="M5 18l0 .01" /></symbol>
+  <symbol id="ris-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /> <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /> <path d="M8 11v-4a4 4 0 1 1 8 0v4" /></symbol>
+  <symbol id="ris-lungs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.081 20c1.612 0 2.919 -1.335 2.919 -2.98v-9.763c0 -.694 -.552 -1.257 -1.232 -1.257c-.205 0 -.405 .052 -.584 .15l-.13 .083c-1.46 1.059 -2.432 2.647 -3.404 5.824c-.42 1.37 -.636 2.962 -.648 4.775c-.012 1.675 1.261 3.054 2.877 3.161l.203 .007" /> <path d="M17.92 20c-1.613 0 -2.92 -1.335 -2.92 -2.98v-9.763c0 -.694 .552 -1.257 1.233 -1.257c.204 0 .405 .052 .584 .15l.13 .083c1.46 1.059 2.432 2.647 3.405 5.824c.42 1.37 .636 2.962 .648 4.775c.012 1.675 -1.261 3.054 -2.878 3.161l-.202 .007" /> <path d="M9 12a3 3 0 0 0 3 -3a3 3 0 0 0 3 3" /> <path d="M12 4v5" /></symbol>
+  <symbol id="ris-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" /> <path d="M3 7l9 6l9 -6" /></symbol>
+  <symbol id="ris-meditation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l1.5 -3" /> <path d="M17 20l-1 -5h-5l1 -7" /> <path d="M4 10l4 -1l4 -1l4 1.5l4 1.5" /> <path d="M10.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /></symbol>
+  <symbol id="ris-medium" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12" /> <path d="M8 9h1l3 3l3 -3h1" /> <path d="M8 15l2 0" /> <path d="M14 15l2 0" /> <path d="M9 9l0 6" /> <path d="M15 9l0 6" /></symbol>
+  <symbol id="ris-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l16 0" /> <path d="M4 12l16 0" /> <path d="M4 18l16 0" /></symbol>
+  <symbol id="ris-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5a3 3 0 0 1 3 -3a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3a3 3 0 0 1 -3 -3l0 -5" /> <path d="M5 10a7 7 0 0 0 14 0" /> <path d="M8 21l8 0" /> <path d="M12 17l0 4" /></symbol>
+  <symbol id="ris-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l14 0" /></symbol>
+  <symbol id="ris-more-h" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+  <symbol id="ris-more-v" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+  <symbol id="ris-muscle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h1" /> <path d="M6 8h-2a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h2" /> <path d="M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1" /> <path d="M9 12h6" /> <path d="M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1" /> <path d="M18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-2" /> <path d="M22 12h-1" /></symbol>
+  <symbol id="ris-nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20a3 3 0 0 1 -3 -3v-11l5 5" /> <path d="M13 4a3 3 0 0 1 3 3v11l-5 -5" /> <path d="M4 7a3 3 0 0 1 3 -3h10a3 3 0 0 1 3 3v10a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3l0 -10" /></symbol>
+  <symbol id="ris-pai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235" /></symbol>
+  <symbol id="ris-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12" /> <path d="M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12" /></symbol>
+  <symbol id="ris-pill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l8 -8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1 -7 -7" /> <path d="M8.5 8.5l7 7" /></symbol>
+  <symbol id="ris-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13 -8l-13 -8" /></symbol>
+  <symbol id="ris-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14" /> <path d="M5 12l14 0" /></symbol>
+  <symbol id="ris-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6a7.75 7.75 0 1 0 10 0" /> <path d="M12 4l0 8" /></symbol>
+  <symbol id="ris-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8l4 -16l3 8h4" /></symbol>
+  <symbol id="ris-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /> <path d="M7 17l0 .01" /> <path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /> <path d="M7 7l0 .01" /> <path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /> <path d="M17 7l0 .01" /> <path d="M14 14l3 0" /> <path d="M20 14l0 .01" /> <path d="M14 14l0 3" /> <path d="M14 20l3 0" /> <path d="M17 17l3 0" /> <path d="M20 17l0 3" /></symbol>
+  <symbol id="ris-radio-tower" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18.364 19.364a9 9 0 1 0 -12.728 0" /> <path d="M15.536 16.536a5 5 0 1 0 -7.072 0" /> <path d="M11 13a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+  <symbol id="ris-record" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /></symbol>
+  <symbol id="ris-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /> <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></symbol>
+  <symbol id="ris-respiration" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h8.5a2.5 2.5 0 1 0 -2.34 -3.24" /> <path d="M3 12h15.5a2.5 2.5 0 1 1 -2.34 3.24" /> <path d="M4 16h5.5a2.5 2.5 0 1 1 -2.34 3.24" /></symbol>
+  <symbol id="ris-run" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M4 17l5 1l.75 -1.5" /> <path d="M15 21v-4l-4 -3l1 -6" /> <path d="M7 12v-3l5 -1l3 3l3 1" /></symbol>
+  <symbol id="ris-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2" /> <path d="M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M14 4l0 4l-6 0l0 -4" /></symbol>
+  <symbol id="ris-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20l10 0" /> <path d="M6 6l6 -1l6 1" /> <path d="M12 3l0 17" /> <path d="M9 12l-3 -6l-3 6a3 3 0 0 0 6 0" /> <path d="M21 12l-3 -6l-3 6a3 3 0 0 0 6 0" /></symbol>
+  <symbol id="ris-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /> <path d="M3 7v-2a2 2 0 0 1 2 -2h2" /> <path d="M3 17v2a2 2 0 0 0 2 2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M17 21h2a2 2 0 0 0 2 -2v-2" /></symbol>
+  <symbol id="ris-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /> <path d="M21 21l-6 -6" /></symbol>
+  <symbol id="ris-sensor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12h-8a1 1 0 1 0 -1 1v8a9 9 0 0 0 9 -9" /> <path d="M16 9a5 5 0 1 0 -7 7" /> <path d="M20.486 9a9 9 0 1 0 -11.482 11.495" /></symbol>
+  <symbol id="ris-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-2" /> <path d="M3 15a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -2" /> <path d="M7 8l0 .01" /> <path d="M7 16l0 .01" /></symbol>
+  <symbol id="ris-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065" /> <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></symbol>
+  <symbol id="ris-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" /></symbol>
+  <symbol id="ris-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" /> <path d="M15 19l2 2l4 -4" /></symbol>
+  <symbol id="ris-signal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18l0 -3" /> <path d="M10 18l0 -6" /> <path d="M14 18l0 -9" /> <path d="M18 18l0 -12" /></symbol>
+  <symbol id="ris-sleep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h6l-6 8h6" /> <path d="M14 4h6l-6 8h6" /></symbol>
+  <symbol id="ris-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M4 6l8 0" /> <path d="M16 6l4 0" /> <path d="M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M4 12l2 0" /> <path d="M10 12l10 0" /> <path d="M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M4 18l11 0" /> <path d="M19 18l1 0" /></symbol>
+  <symbol id="ris-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l4 -4l4 4m-4 -4v14" /> <path d="M21 15l-4 4l-4 -4m4 4v-14" /></symbol>
+  <symbol id="ris-spo2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546" /> <path d="M5 14h14" /></symbol>
+  <symbol id="ris-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245" /></symbol>
+  <symbol id="ris-steps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h5.426a1 1 0 0 1 .863 .496l1.064 1.823a3 3 0 0 0 1.896 1.407l4.677 1.114a4 4 0 0 1 3.074 3.89v2.27a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1" /> <path d="M14 13l1 -2" /> <path d="M8 18v-1a4 4 0 0 0 -4 -4h-1" /> <path d="M10 12l1.5 -3" /></symbol>
+  <symbol id="ris-stethoscope" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h-1a2 2 0 0 0 -2 2v3.5a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1" /> <path d="M8 15a6 6 0 1 0 12 0v-3" /> <path d="M11 3v2" /> <path d="M6 3v2" /> <path d="M18 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /></symbol>
+  <symbol id="ris-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -10" /></symbol>
+  <symbol id="ris-stress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /> <path d="M9 10l.01 0" /> <path d="M15 10l.01 0" /> <path d="M9.5 15.25a3.5 3.5 0 0 1 5 0" /></symbol>
+  <symbol id="ris-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h14l-4 -4" /> <path d="M17 14h-14l4 4" /></symbol>
+  <symbol id="ris-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592 -5.592a2.41 2.41 0 0 0 0 -3.408l-7.71 -7.71a2 2 0 0 0 -1.414 -.586h-5.172a3 3 0 0 0 -3 3" /></symbol>
+  <symbol id="ris-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" /> <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /></symbol>
+  <symbol id="ris-temperature" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5a4 4 0 1 0 4 0v-8.5a2 2 0 0 0 -4 0v8.5" /> <path d="M10 9l4 0" /></symbol>
+  <symbol id="ris-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l3 3l-3 3" /> <path d="M13 15l3 0" /> <path d="M3 6a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -12" /></symbol>
+  <symbol id="ris-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13a7 7 0 1 0 14 0a7 7 0 0 0 -14 0" /> <path d="M14.5 10.5l-2.5 2.5" /> <path d="M17 8l1 -1" /> <path d="M14 3h-4" /></symbol>
+  <symbol id="ris-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l16 0" /> <path d="M10 11l0 6" /> <path d="M14 11l0 6" /> <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /> <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></symbol>
+  <symbol id="ris-trend-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6l4 -4l8 8" /> <path d="M21 10l0 7l-7 0" /></symbol>
+  <symbol id="ris-trend-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6 -6l4 4l8 -8" /> <path d="M14 7l7 0l0 7" /></symbol>
+  <symbol id="ris-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -6" /> <path d="M11 16a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M8 11v-5a4 4 0 0 1 8 0" /></symbol>
+  <symbol id="ris-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /> <path d="M7 9l5 -5l5 5" /> <path d="M12 4l0 12" /></symbol>
+  <symbol id="ris-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /> <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></symbol>
+  <symbol id="ris-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /> <path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></symbol>
+  <symbol id="ris-vo2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21c.5 -4.5 2.5 -8 7 -10" /> <path d="M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3l.014 0" /></symbol>
+  <symbol id="ris-walk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M7 21l3 -4" /> <path d="M16 21l-2 -4l-3 -3l1 -6" /> <path d="M6 12l2 -3l4 -1l3 3l3 1" /></symbol>
+  <symbol id="ris-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4" /> <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /> <path d="M12 16h.01" /></symbol>
+  <symbol id="ris-watch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a3 3 0 0 1 3 -3h6a3 3 0 0 1 3 3v6a3 3 0 0 1 -3 3h-6a3 3 0 0 1 -3 -3v-6" /> <path d="M9 18v3h6v-3" /> <path d="M9 6v-3h6v3" /></symbol>
+  <symbol id="ris-water" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546" /></symbol>
+  <symbol id="ris-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18l.01 0" /> <path d="M9.172 15.172a4 4 0 0 1 5.656 0" /> <path d="M6.343 12.343a8 8 0 0 1 11.314 0" /> <path d="M3.515 9.515c4.686 -4.687 12.284 -4.687 17 0" /></symbol>
+  <symbol id="ris-wind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h8.5a2.5 2.5 0 1 0 -2.34 -3.24" /> <path d="M3 12h15.5a2.5 2.5 0 1 1 -2.34 3.24" /> <path d="M4 16h5.5a2.5 2.5 0 1 1 -2.34 3.24" /></symbol>
+</svg>
+
+
+<header class="ris-topbar">
+  <a href="index.html" class="ris-eyebrow" style="color:var(--ris-accent);white-space:nowrap;text-decoration:none">RELIC INTERFACE SYSTEM</a>
+  <span class="ris-chip" style="white-space:nowrap">v2.9.0</span>
+  <span class="spacer"></span>
+  <label class="ris-field" style="flex-direction:row;align-items:center;gap:6px;margin:0">
+    <span class="ris-label" style="margin:0">Brand</span>
+    <select id="brand" class="ris-select" style="width:110px;padding:4px 24px 4px 8px;font-size:12px;height:28px">
+      <optgroup label="Products">
+        <option value="relic">Relic</option>
+        <option value="biohub">BioHub</option>
+        <option value="omnikon">Omnikon</option>
+        <option value="neutral">Neutral</option>
+      </optgroup>
+      <optgroup label="Case-Context">
+        <option value="sealed">Sealed</option>
+        <option value="field">Field</option>
+        <option value="archive">Archive</option>
+      </optgroup>
+    </select>
+  </label>
+  <nav class="ris-topbar-nav">
+    <a href="index.html" class="ris-btn ris-btn--sm ris-btn--primary" aria-current="page">Specimen</a>
+    <a href="eyewear.html" class="ris-btn ris-btn--sm ris-btn--outline">Eyewear HUD</a>
+    <a href="motion-lab.html" class="ris-btn ris-btn--sm ris-btn--outline">Motion Lab</a>
+    <a href="mobile.html" class="ris-btn ris-btn--sm ris-btn--outline">Mobile</a>
+    <a href="https://polar.sh/yuzushi-dev" target="_blank" rel="noopener" class="ris-btn ris-btn--sm ris-btn--outline" style="border-color:var(--ris-accent);color:var(--ris-accent);font-weight:700">Store ↗</a>
+    <a href="https://github.com/yuzushi-dev/relic-interface-system" target="_blank" rel="noopener" class="ris-btn ris-btn--sm ris-btn--secondary">GitHub ↗</a>
+  </nav>
+  <button id="theme" class="ris-btn ris-btn--sm" aria-pressed="false">◐ DARK</button>
+</header>
+
+<!-- Decorative cyber skin chrome (invisible when skin off) -->
+<div class="ris-ruler ris-ruler--left" aria-hidden="true"></div>
+<div class="ris-ruler ris-ruler--right" aria-hidden="true"></div>
+<div class="ris-ticker" aria-hidden="true">00:32 05 54 08 CP · 00:32 05 54 08 CP
+LOAD 0x8D0012:44 · REL 6fed4000</div>
+
+<main id="main" class="spec-shell">
+
+  <section class="spec-section">
+    <h1 class="ris-h1">Relic Interface System</h1>
+    <p class="ris-body" style="max-width:70ch">
+      Cyberpunk/HUD visual language: graphite surfaces, sharp 1px borders, clipped
+      corners, disciplined neon accents (tactical cyber palette), grid +
+      scanline textures, mechanical 90–160ms motion. Dark and light, desktop and mobile,
+      multi-brand. State is never color alone: always accompanied by label or icon.
+      WCAG 2.2 AA compliant: verified contrast, visible focus,
+      <code class="ris-kbd">prefers-reduced-motion</code>, target ≥24px.
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center">
+      <a class="ris-btn ris-btn--primary" href="mobile.html" style="text-decoration:none">Launch Mobile Touch Shell</a>
+      <a class="ris-btn ris-btn--secondary" href="motion-lab.html" style="text-decoration:none">Open Motion &amp; Contrast Lab</a>
+      <a class="ris-btn ris-btn--secondary" href="eyewear.html" style="text-decoration:none">Smart Glasses HUD Lab</a>
+      <a class="ris-btn ris-btn--outline" href="#pro-suite" style="text-decoration:none;border-color:var(--ris-accent);color:var(--ris-accent);font-weight:700">Explore Pro Suite ($99)</a>
+      <a class="ris-btn ris-btn--secondary" href="https://github.com/yuzushi-dev/relic-interface-system" target="_blank" rel="noopener" style="text-decoration:none">GitHub Repository ↗</a>
+    </div>
+  </section>
+ 
+  <!-- RIS Pro Commercial Suite Banner -->
+  <section class="spec-section" id="pro-suite">
+    <div class="ris-panel ris-panel--strong" style="border-color:var(--ris-accent);margin-bottom:12px">
+      <header class="ris-panel-header" style="background:var(--ris-surface-2);border-bottom:1px solid var(--ris-line);display:flex;align-items:center;justify-content:space-between;padding:10px 16px;flex-wrap:wrap;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="ris-chip ris-chip--accent" style="font-weight:700">RIS PRO SUITE</span>
+          <span class="ris-label" style="letter-spacing:0.08em;color:var(--ris-fg1)">COMMERCIAL PRODUCTION PACKAGES · v2.8</span>
+        </div>
+        <span class="ris-label" style="color:var(--ris-accent)">EARLY-BIRD TIER ACTIVE</span>
+      </header>
+      <div style="padding:16px 20px">
+        <p class="ris-body" style="margin:0 0 14px;color:var(--ris-fg2)">
+          The open-source core provides all essential primitives under MIT. Upgrade to the Pro Suite for turn-key application templates, full Figma variables studio kit, multi-channel telemetry scrubbers, and priority enterprise licensing.
+        </p>
+        <div class="ris-grid ris-grid--4" style="gap:14px;margin-bottom:16px">
+          <div style="background:var(--ris-surface-1);border:1px solid var(--ris-line);padding:14px;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+                <span class="ris-label" style="font-weight:600;color:var(--ris-fg1)">MICROGRAPHICS VOL. 1</span>
+                <span class="ris-chip ris-chip--cyan">$24 <small style="text-decoration:line-through;opacity:0.7">$34</small></span>
+              </div>
+              <p class="ris-small" style="margin:0;color:var(--ris-fg3);font-size:11px">
+                34+ standalone HUD SVGs, 8 React components, dials, reticles, matrices, and zero-reflow CSS animations.
+              </p>
+            </div>
+            <a href="https://buy.polar.sh/polar_cl_tuchJBmHqDLg4PsMquZlguPtUhorHCrMk6YMU1HTdt4" target="_blank" rel="noopener" class="ris-btn ris-btn--sm ris-btn--outline" style="margin-top:12px;text-align:center;text-decoration:none">Buy Micrographics ($24) ↗</a>
+          </div>
+          <div style="background:var(--ris-surface-1);border:1px solid var(--ris-line);padding:14px;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+                <span class="ris-label" style="font-weight:600;color:var(--ris-fg1)">FIGMA STUDIO KIT</span>
+                <span class="ris-chip ris-chip--cyan">$39 <small style="text-decoration:line-through;opacity:0.7">$49</small></span>
+              </div>
+              <p class="ris-small" style="margin:0;color:var(--ris-fg3);font-size:11px">
+                Turnkey plugin script (code.js), Tokens Studio DTCG JSON, 60+ button variants, panels, switches, 1440px HUD &amp; 390px Mobile layouts.
+              </p>
+            </div>
+            <a href="https://buy.polar.sh/polar_cl_gzshc6MZaGsQy6V3oqQ1U0uK3kIQ7mcGr0wf00JbLZn" target="_blank" rel="noopener" class="ris-btn ris-btn--sm ris-btn--outline" style="margin-top:12px;text-align:center;text-decoration:none">Buy Figma Kit ($39) ↗</a>
+          </div>
+          <div style="background:var(--ris-surface-1);border:1px solid var(--ris-line);padding:14px;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+                <span class="ris-label" style="font-weight:600;color:var(--ris-fg1)">NEXT.JS DASHBOARD</span>
+                <span class="ris-chip ris-chip--cyan">$49 <small style="text-decoration:line-through;opacity:0.7">$69</small></span>
+              </div>
+              <p class="ris-small" style="margin:0;color:var(--ris-fg3);font-size:11px">
+                Next.js App Router Forensic Dashboard, Docker standalone, live telemetry scrubber &amp; log stream.
+              </p>
+            </div>
+            <a href="https://buy.polar.sh/polar_cl_gil36kSbuzIuyVTz8vJibFbjCeW6z5mB8h31j04C4Qs" target="_blank" rel="noopener" class="ris-btn ris-btn--sm ris-btn--outline" style="margin-top:12px;text-align:center;text-decoration:none">Buy Next.js Template ($49) ↗</a>
+          </div>
+          <div style="background:var(--ris-surface-1);border:1px solid var(--ris-accent);padding:14px;box-shadow:0 0 12px rgba(230,162,60,0.1);display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+                <span class="ris-label" style="font-weight:700;color:var(--ris-accent)">PRO ALL-ACCESS</span>
+                <span class="ris-chip ris-chip--accent">$99 <small style="text-decoration:line-through;opacity:0.7">$129</small></span>
+              </div>
+              <p class="ris-small" style="margin:0;color:var(--ris-fg2);font-size:11px">
+                All templates + Figma Studio + React Suite + Jetpack Compose + Tailwind preset + Lifetime v2.x updates.
+              </p>
+            </div>
+            <a href="https://buy.polar.sh/polar_cl_UFLik36Vm34gt13RsMxroNhh7VRtez6w4tAR34FlCNv" target="_blank" rel="noopener" class="ris-btn ris-btn--sm ris-btn--primary" style="margin-top:12px;text-align:center;text-decoration:none;font-weight:700">Get All-Access Suite ($99) ↗</a>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+          <a class="ris-btn ris-btn--primary ris-btn--sm" href="https://polar.sh/yuzushi-dev" target="_blank" rel="noopener">Visit Official Polar Store ↗</a>
+          <a class="ris-btn ris-btn--secondary ris-btn--sm" href="https://github.com/yuzushi-dev/relic-interface-system#ris-core-free-vs-ris-pro-commercial" target="_blank" rel="noopener">◈ RIS Pro Licensing &amp; Pricing ↗</a>
+          <a class="ris-btn ris-btn--sm" href="https://github.com/yuzushi-dev/relic-interface-system" target="_blank" rel="noopener">◈ GitHub Repository ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">Skin Cyber</h2>
+    <span class="ris-eyebrow">data-skin="cyber" · opt-in · ris-skin-cyber.css loaded last</span>
+    <p class="ris-body" style="max-width:72ch">
+      Applies tactical cyber look &amp; feel over the default forensic base without altering its core:
+      structural red, crimson-to-black gradient, scanlines + grain, key chrome glows,
+      techno display font (Chakra Petch), telemetry chrome. Neons calibrated to
+      remain WCAG AA compliant. Toggle off to inspect the disciplined default.
+    </p>
+    <p class="ris-body" style="max-width:72ch;margin-top:0">
+      <b>Mobile:</b> this specimen is fully responsive — open it on a phone
+      (or shrink window to &lt;768px) and <b>all</b> components adapt,
+      swapping rail navigation for a sticky <b>bottomnav</b>. The button below
+      opens a compact mobile app-shell (contacts).
+    </p>
+    <p class="spec-demo"><a class="ris-btn ris-btn--secondary ris-btn--sm" href="mobile.html" target="_blank" rel="noopener">Mobile App-Shell Specimen (topbar + bottomnav)</a></p>
+
+    <div class="ris-grid ris-grid--2" style="margin-top:18px">
+      <div class="spec-col" style="max-width:none">
+        <span class="ris-label">List-row · selection = solid fill</span>
+        <div>
+          <div class="ris-listrow" data-selected="true">
+            <div class="thumb" aria-hidden="true"></div>
+            <div class="body"><div class="title">Telemetry Stream Sync — Buffer-07</div><div class="meta">Sector 04 · Polarity Nominal · Channel A</div></div>
+            <div class="time">15:10</div>
+          </div>
+          <div class="ris-listrow">
+            <div class="thumb" aria-hidden="true"></div>
+            <div class="body"><div class="title">Diagnostics: Memory Integrity — Check-06</div><div class="meta">RAM Core · Hash Verified · Channel B</div></div>
+            <div class="time">15:08</div>
+          </div>
+          <div class="ris-listrow">
+            <div class="thumb" aria-hidden="true"></div>
+            <div class="body"><div class="title">Radio Carrier Handshake — Packet-04</div><div class="meta">Uplink Lock · Latency 4ms · Channel C</div></div>
+            <div class="time">14:52</div>
+          </div>
+        </div>
+      </div>
+      <div class="spec-col" style="max-width:none">
+        <span class="ris-label">Topbar stats · telemetry chrome</span>
+        <div class="ris-panel"><div class="ris-panel-body ris-bracket">
+          <div class="spec-demo" style="margin-top:0">
+            <span class="ris-stat"><span class="v">98%</span><span class="n">Bus Load</span><span class="ris-segmeter" role="meter" aria-label="Bus Load"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
+            <span class="ris-stat"><span class="v">4ms</span><span class="n">PTT Latency</span><span class="ris-segmeter" role="meter" aria-label="PTT Latency"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span>
+          </div>
+          <p class="ris-serial" style="margin:14px 0 0" aria-hidden="true"><b>PROTOCOL 6520-A44</b> · TRN_TLCAS_8D0095 · TASK_MANAGER_S011S</p>
+          <pre class="ris-hex" aria-hidden="true">0x00 0f 04 0c 10 00 00 00 00 00   00 01 00 00 bf 22 ee dd ee
+0x10 1f 69 05 00 00 00 0f cc 99   dd 00 cc 00 13 03 13 03</pre>
+        </div></div>
+        <div class="spec-demo">
+          <span class="ris-binary" aria-hidden="true">1001 0110 1101 0010</span>
+          <span class="ris-small">↞ binary stream · screen edge rulers · bottom-left ticker</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">Palette</h2>
+    <span class="ris-eyebrow">contextual tokens — AA on bg/surface across both themes · fills remain high-contrast</span>
+    <div class="ris-grid ris-grid--4" id="swatches"></div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">Typography</h2>
+    <span class="ris-eyebrow">Archivo · JetBrains Mono</span>
+    <div class="type-row"><code>.ris-hero 44</code><span class="ris-hero">Cybernetic</span></div>
+    <div class="type-row"><code>.ris-h1 32</code><span class="ris-h1">System Interface</span></div>
+    <div class="type-row"><code>.ris-h2 24</code><span class="ris-h2">Biometric Telemetry</span></div>
+    <div class="type-row"><code>.ris-h3 19</code><span class="ris-h3">Acquisition Session</span></div>
+    <div class="type-row"><code>.ris-body 16</code><span class="ris-body">Body copy uses Archivo: grotesk, legible, instrument-grade.</span></div>
+    <div class="type-row"><code>.ris-label 11</code><span class="ris-label">Uppercase label — the system workhorse</span></div>
+    <div class="type-row"><code>.ris-mono 14</code><span class="ris-mono">HR 62 bpm · HRV 48 ms · SpO₂ 98%</span></div>
+    <div class="type-row"><code>.ris-numeric</code><span class="ris-numeric" style="font-size:40px">87.05<small style="font-size:16px;color:var(--ris-fg3)"> KG</small></span></div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">Buttons</h2>
+    <span class="ris-eyebrow">36px min · clip 6px (clip-sm) · hover inset accent</span>
+    <div class="spec-demo">
+      <button class="ris-btn ris-btn--primary">Primary</button>
+      <button class="ris-btn ris-btn--secondary">Secondary</button>
+      <button class="ris-btn">Default</button>
+      <button class="ris-btn ris-btn--ghost">Ghost</button>
+      <button class="ris-btn ris-btn--danger">Delete</button>
+      <button class="ris-btn" disabled>Disabled</button>
+    </div>
+    <div class="spec-demo">
+      <button class="ris-btn ris-btn--primary ris-btn--lg">Large</button>
+      <button class="ris-btn ris-btn--sm">Small</button>
+      <button class="ris-btn ris-btn--icon" aria-label="Synchronize"><svg class="ris-icon" aria-hidden="true"><use href="#ris-sync"/></svg></button>
+      <button class="ris-btn ris-btn--secondary"><svg class="ris-icon ris-icon--sm" aria-hidden="true"><use href="#ris-download"/></svg>Export</button>
+      <span class="ris-spinner" role="status" aria-label="Loading"></span>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">Chip · Stream · Risk · Badge</h2>
+    <span class="ris-eyebrow">state never color alone — always labeled</span>
+    <div class="spec-demo">
+      <span class="ris-chip"><i class="dot"></i>Neutral</span>
+      <span class="ris-chip ris-chip--accent"><i class="dot"></i>Accent</span>
+      <span class="ris-chip ris-chip--yellow">Pending</span>
+      <span class="ris-chip ris-chip--cyan">Sync</span>
+      <span class="ris-chip ris-chip--green"><i class="dot"></i>Online</span>
+      <span class="ris-chip ris-chip--red">Error</span>
+      <span class="ris-chip ris-chip--violet">Inference</span>
+      <span class="ris-chip ris-chip--magenta">Gumi</span>
+      <span class="ris-chip ris-chip--orange">Correction</span>
+    </div>
+    <div class="spec-demo">
+      <span class="ris-stream" data-stream="evidence">evidence</span>
+      <span class="ris-stream" data-stream="inference">inference</span>
+      <span class="ris-stream" data-stream="pending">pending</span>
+      <span class="ris-stream" data-stream="approved">approved</span>
+      <span class="ris-stream" data-stream="blocked">blocked</span>
+      <span class="ris-stream" data-stream="gumi">gumi</span>
+      <span class="ris-stream" data-stream="runtime">runtime</span>
+      <span class="ris-stream" data-stream="correction">correction</span>
+    </div>
+    <div class="spec-demo">
+      <span class="ris-risk" data-risk="none">Risk: none</span>
+      <span class="ris-risk" data-risk="low">Risk: low</span>
+      <span class="ris-risk" data-risk="medium">Risk: medium</span>
+      <span class="ris-risk" data-risk="high">Risk: high</span>
+      <span class="ris-badge-count">3</span>
+      <span class="ris-badge-count ris-badge-count--danger">12</span>
+      <span class="ris-avatar">YZ</span>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">Form</h2>
+    <span class="ris-eyebrow">always-visible labels · textual errors, not border alone · target ≥24px</span>
+    <div class="ris-grid ris-grid--2">
+      <div class="spec-col">
+        <div class="ris-field">
+          <label for="f1">Subject identifier</label>
+          <input id="f1" class="ris-input" placeholder="subj_001">
+          <span class="ris-field-help">Format: subj_NNN</span>
+        </div>
+        <div class="ris-field" data-invalid>
+          <label for="f2">Email</label>
+          <input id="f2" class="ris-input" value="not-an-email" aria-invalid="true" aria-describedby="f2-err">
+          <span class="ris-field-error" id="f2-err">[!] Invalid email address</span>
+        </div>
+        <div class="ris-field">
+          <label for="f3">Data source</label>
+          <select id="f3" class="ris-select">
+            <option>Health Connect</option><option>Zepp Cloud</option><option>GadgetBridge</option><option>Muse 2 (OSC)</option>
+          </select>
+        </div>
+        <div class="ris-field">
+          <label for="f4">Session notes</label>
+          <textarea id="f4" class="ris-textarea" placeholder="Markers, conditions, anomalies…"></textarea>
+        </div>
+        <div class="ris-search">
+          <svg aria-hidden="true"><use href="#ris-search"/></svg>
+          <input class="ris-input" placeholder="Search metric…" aria-label="Search metric">
+        </div>
+      </div>
+      <div class="spec-col">
+        <label class="ris-checkbox"><input type="checkbox" checked> Remember credentials (encrypted)</label>
+        <label class="ris-checkbox"><input type="checkbox"> Include raw EEG data</label>
+        <label class="ris-radio"><input type="radio" name="r" checked> Auto-sync every 3h</label>
+        <label class="ris-radio"><input type="radio" name="r"> Manual only</label>
+        <label class="ris-switch"><input type="checkbox" checked role="switch"> Booster online · Omnikon /validate</label>
+        <label class="ris-switch"><input type="checkbox" role="switch"> Scanline overlay</label>
+        <div class="ris-field">
+          <label for="f5">HR threshold — <span class="ris-mono" id="f5v">120</span> bpm</label>
+          <input id="f5" type="range" class="ris-slider" min="60" max="200" value="120"
+                 oninput="document.getElementById('f5v').textContent=this.value">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">Table</h2>
+    <span class="ris-eyebrow">dense · sticky head · aria-sort sorting · selection with accent bar</span>
+    <div class="ris-table-wrap" style="max-height:260px;overflow-y:auto">
+      <table class="ris-table">
+        <thead><tr>
+          <th aria-sort="descending">Timestamp</th><th>Metric</th><th>Source</th><th class="num">Value</th><th>Status</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="ris-mono">06-10 23:41</td><td>HRV (RMSSD)</td><td>Helio Ring</td><td class="num">48 ms</td><td><span class="ris-stream" data-stream="evidence">evidence</span></td></tr>
+          <tr data-selected="true"><td class="ris-mono">06-10 23:40</td><td>Heart rate</td><td>TicWatch Pro 5</td><td class="num">62 bpm</td><td><span class="ris-stream" data-stream="approved">approved</span></td></tr>
+          <tr><td class="ris-mono">06-10 23:38</td><td>SpO₂</td><td>Zepp Cloud</td><td class="num">98 %</td><td><span class="ris-stream" data-stream="pending">pending</span></td></tr>
+          <tr><td class="ris-mono">06-10 23:31</td><td>Weight + BIA</td><td>OKOK C0 (BLE)</td><td class="num">87.05 kg</td><td><span class="ris-stream" data-stream="evidence">evidence</span></td></tr>
+          <tr><td class="ris-mono">06-10 23:15</td><td>EEG alpha</td><td>Muse 2</td><td class="num">0.82</td><td><span class="ris-stream" data-stream="inference">inference</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">Modal · Toast · Alert</h2>
+    <span class="ris-eyebrow">role="dialog" aria-modal · toast role="status" in aria-live stack</span>
+    <div class="spec-demo">
+      <button class="ris-btn" id="open-modal">Open Modal</button>
+      <button class="ris-btn ris-btn--secondary" onclick="toast('Sync complete','success','142 samples imported')">Toast success</button>
+      <button class="ris-btn ris-btn--ghost" onclick="toast('Connection lost','danger','Retry in 30s — exponential backoff')">Toast danger</button>
+    </div>
+    <div class="spec-col" style="max-width:560px">
+      <div class="ris-alert"><svg class="ris-icon" aria-hidden="true"><use href="#ris-info"/></svg><div><span class="title">Info</span>Auto-sync worker active: 3h interval, KEEP policy.</div></div>
+      <div class="ris-alert ris-alert--warning"><svg class="ris-icon" aria-hidden="true"><use href="#ris-warning"/></svg><div><span class="title">Warning</span>Zepp credentials expiring. Renew login.</div></div>
+      <div class="ris-alert ris-alert--danger"><svg class="ris-icon" aria-hidden="true"><use href="#ris-error"/></svg><div><span class="title">Error</span>SecurityException: READ_HEART_RATE permission missing.</div></div>
+      <div class="ris-alert ris-alert--success"><svg class="ris-icon" aria-hidden="true"><use href="#ris-shield-check"/></svg><div><span class="title">OK</span>Database deduplicated: 731,505 → 12,410 rows.</div></div>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">Tabs · Navigation</h2>
+    <span class="ris-eyebrow">role="tablist" · breadcrumb aria-current · pagination</span>
+    <div class="ris-tabs" role="tablist" style="margin-bottom:16px">
+      <button class="ris-tab" role="tab" aria-selected="true">Dashboard</button>
+      <button class="ris-tab" role="tab" aria-selected="false">Inspector</button>
+      <button class="ris-tab" role="tab" aria-selected="false">Muse</button>
+      <button class="ris-tab" role="tab" aria-selected="false">Data</button>
+    </div>
+    <div class="spec-demo">
+      <div class="ris-subtabs" role="tablist">
+        <button class="ris-subtab" role="tab" aria-selected="true">Export</button>
+        <button class="ris-subtab" role="tab" aria-selected="false">Import</button>
+        <button class="ris-subtab" role="tab" aria-selected="false">Backup</button>
+      </div>
+    </div>
+    <div class="spec-demo">
+      <nav class="ris-breadcrumb" aria-label="Breadcrumb">
+        <a href="#">Subjects</a><span class="sep">▸</span><a href="#">subj_001</a><span class="sep">▸</span><span aria-current="page">Baseline</span>
+      </nav>
+    </div>
+    <nav class="ris-pagination" aria-label="Pagination">
+      <a class="ris-page" href="#" aria-label="Previous">‹</a>
+      <a class="ris-page" href="#">1</a>
+      <a class="ris-page" href="#" aria-current="page">2</a>
+      <a class="ris-page" href="#">3</a>
+      <span class="ris-page" aria-hidden="true">…</span>
+      <a class="ris-page" href="#">12</a>
+      <a class="ris-page" href="#" aria-label="Next">›</a>
+    </nav>
+    <div class="spec-demo" style="margin-top:16px">
+      <div class="ris-menu" style="display:inline-block">
+        <button class="ris-menu-item"><svg class="ris-icon ris-icon--sm" aria-hidden="true"><use href="#ris-edit"/></svg>Rename</button>
+        <button class="ris-menu-item"><svg class="ris-icon ris-icon--sm" aria-hidden="true"><use href="#ris-copy"/></svg>Duplicate</button>
+        <div class="ris-menu-sep" role="separator"></div>
+        <button class="ris-menu-item ris-menu-item--danger"><svg class="ris-icon ris-icon--sm" aria-hidden="true"><use href="#ris-trash"/></svg>Delete</button>
+      </div>
+      <button class="ris-btn ris-btn--ghost ris-tip" data-tip="JetBrains Mono · 11px">Tooltip hover/focus</button>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">Meter · KPI · Facet</h2>
+    <span class="ris-eyebrow">role="meter"/"progressbar" with aria-valuenow</span>
+    <div class="ris-grid ris-grid--4" style="margin-bottom:18px">
+      <div class="ris-kpi"><span class="kpi-label">Steps Today</span><div class="kpi-value">8 412</div><span class="kpi-delta up">▲ 12% vs 7d</span></div>
+      <div class="ris-kpi" style="--ris-kpi-accent:var(--ris-accent-2)"><span class="kpi-label">Resting HR</span><div class="kpi-value">54<small>bpm</small></div><span class="kpi-delta down">▼ 2 bpm</span></div>
+      <div class="ris-kpi" style="--ris-kpi-accent:var(--ris-violet)"><span class="kpi-label">Night HRV</span><div class="kpi-value">48<small>ms</small></div><span class="kpi-delta up">▲ 6 ms</span></div>
+      <div class="ris-kpi" style="--ris-kpi-accent:var(--ris-magenta)"><span class="kpi-label">Sleep</span><div class="kpi-value">7:24<small>h</small></div><span class="kpi-delta">— stable</span></div>
+    </div>
+    <div class="spec-col" style="max-width:560px">
+      <div class="ris-meter" role="meter" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" aria-label="Device battery"><i style="width:68%"></i></div>
+      <div class="ris-segmeter" role="meter" aria-valuenow="7" aria-valuemin="0" aria-valuemax="10" aria-label="Training load">
+        <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i>
+      </div>
+      <div class="ris-facet">
+        <div class="ris-facet-head"><span class="ris-facet-name">Openness ↔ Caution</span><span class="ris-facet-stat">conf <b>0.82</b> · n=14</span></div>
+        <div class="ris-facet-row">
+          <span class="ris-facet-anchor">Openness</span>
+          <div class="ris-facet-track"><div class="ris-facet-needle" style="left:64%"></div></div>
+          <span class="ris-facet-anchor">Caution</span>
+        </div>
+        <div class="ris-conf ris-conf--high"><i style="width:82%"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">Skeleton · Empty · Log</h2>
+    <div class="ris-grid ris-grid--2">
+      <div class="spec-col">
+        <div class="ris-skeleton" style="height:18px;width:60%"></div>
+        <div class="ris-skeleton" style="height:12px"></div>
+        <div class="ris-skeleton" style="height:12px;width:80%"></div>
+        <div class="ris-empty">
+          <svg aria-hidden="true"><use href="#ris-database"/></svg>
+          <span class="title">No recorded sessions</span>
+          <span class="ris-small">Start a Muse recording or import a Mind Monitor CSV.</span>
+          <button class="ris-btn ris-btn--primary ris-btn--sm">New Session</button>
+        </div>
+      </div>
+      <div class="spec-col">
+        <pre class="ris-code">val composition = BodyComposition.compute(
+  weightKg = 87.05, impedanceOhm = 600.0,
+  heightCm = profile.heightCm, age = profile.age,
+)</pre>
+        <div class="ris-log">
+          <div><span class="t">23:41:02</span> <span class="ok">[OK]</span> BLE scan: OKOK C0 A0:77:9E:58:BA:2A</div>
+          <div><span class="t">23:41:04</span> <span class="warn">[WARN]</span> frame unstable, bit0=0 — retry</div>
+          <div><span class="t">23:41:07</span> <span class="ok">[OK]</span> weight 87.05 kg · Z 600.0 Ω → BIA</div>
+          <div><span class="t">23:41:08</span> <span class="err">[ERR]</span> missing user profile: height required</div>
+        </div>
+        <p class="ris-small">Shortcuts: <span class="ris-kbd">Ctrl</span> <span class="ris-kbd">K</span> command palette · <span class="ris-kbd">/</span> search</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">Advanced Components</h2>
+    <span class="ris-eyebrow">accordion · stepper · drawer · command palette · dropzone</span>
+    <div class="ris-grid ris-grid--2">
+      <div class="spec-col">
+        <div class="ris-stepper" aria-label="Setup progress">
+          <div class="ris-step" data-state="done"><div class="bar"></div><span class="name" data-n="01 ">Profile</span></div>
+          <div class="ris-step" data-state="done"><div class="bar"></div><span class="name" data-n="02 ">Permissions</span></div>
+          <div class="ris-step" data-state="active"><div class="bar"></div><span class="name" data-n="03 ">Sources</span></div>
+          <div class="ris-step"><div class="bar"></div><span class="name" data-n="04 ">Sync</span></div>
+        </div>
+        <div class="ris-accordion">
+          <details open>
+            <summary>Health Connect</summary>
+            <div class="body">14 record types synced. Last sync 23:41 — 142 samples.</div>
+          </details>
+          <details>
+            <summary>Zepp Cloud</summary>
+            <div class="body">Login email+password (AES 2-step). Stress + SpO₂ events.</div>
+          </details>
+          <details>
+            <summary>Muse 2 — EEG</summary>
+            <div class="body">OSC UDP listener on :5000 + Mind Monitor CSV import.</div>
+          </details>
+        </div>
+        <div class="ris-dropzone" id="dz" tabindex="0" role="button" aria-label="Upload Gadgetbridge.db">
+          <svg aria-hidden="true"><use href="#ris-upload"/></svg>
+          <span class="ris-label" style="color:inherit">Drop Gadgetbridge.db</span>
+          <span class="hint">or click — SQLite, max 256 MB</span>
+        </div>
+      </div>
+      <div class="spec-col">
+        <div class="ris-cmdk" role="dialog" aria-label="Command palette (static demo)">
+          <div class="ris-cmdk-input">
+            <svg aria-hidden="true"><use href="#ris-terminal"/></svg>
+            <input placeholder="Command or search… " aria-label="Search command">
+            <span class="ris-kbd">ESC</span>
+          </div>
+          <div class="ris-cmdk-list">
+            <button class="ris-cmdk-item" aria-selected="true"><svg class="ris-icon ris-icon--sm" aria-hidden="true"><use href="#ris-sync"/></svg>Sync Health Connect now<span class="hint ris-kbd">↵</span></button>
+            <button class="ris-cmdk-item"><svg class="ris-icon ris-icon--sm" aria-hidden="true"><use href="#ris-scale"/></svg>Weigh now (BLE scan)</button>
+            <button class="ris-cmdk-item"><svg class="ris-icon ris-icon--sm" aria-hidden="true"><use href="#ris-eeg"/></svg>New Muse session</button>
+            <button class="ris-cmdk-item"><svg class="ris-icon ris-icon--sm" aria-hidden="true"><use href="#ris-export"/></svg>Export last month CSV</button>
+          </div>
+        </div>
+        <button class="ris-btn" id="open-drawer">Open Drawer ▸</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">Interactive States</h2>
+    <span class="ris-eyebrow">default · hover · focus-visible · active · disabled · selected · invalid · loading</span>
+    <div class="ris-table-wrap">
+      <table class="ris-table">
+        <thead><tr><th>State</th><th>Button</th><th>Input</th><th>Nav Link</th></tr></thead>
+        <tbody>
+          <tr><td>Default</td><td><button class="ris-btn ris-btn--sm">Action</button></td><td><input class="ris-input" style="max-width:160px" placeholder="value"></td><td><a class="ris-nav-link" style="width:64px" href="#"><svg class="ris-icon" aria-hidden="true"><use href="#ris-home"/></svg>Home</a></td></tr>
+          <tr><td>Hover / Focus</td><td class="ris-small">border + inset accent, 2px cyan ring on <code>:focus-visible</code></td><td class="ris-small">cyan border + inset glow</td><td class="ris-small">fg1 + surface-2</td></tr>
+          <tr><td>Selected / Active</td><td><button class="ris-btn ris-btn--sm ris-btn--primary">Primario</button></td><td><input class="ris-input" style="max-width:160px" value="confirmed"></td><td><a class="ris-nav-link" style="width:64px" href="#" data-active="true" aria-current="page"><svg class="ris-icon" aria-hidden="true"><use href="#ris-home"/></svg>Home</a></td></tr>
+          <tr><td>Disabled</td><td><button class="ris-btn ris-btn--sm" disabled>Azione</button></td><td><input class="ris-input" style="max-width:160px" disabled placeholder="disabled"></td><td class="ris-small">fg4, no hover</td></tr>
+          <tr><td>Invalid</td><td class="ris-small">—</td><td><div class="ris-field" data-invalid style="max-width:160px"><input class="ris-input" value="!!" aria-invalid="true"></div></td><td class="ris-small">—</td></tr>
+          <tr><td>Loading</td><td><button class="ris-btn ris-btn--sm" aria-busy="true"><span class="ris-spinner" style="width:12px;height:12px"></span>Sync…</button></td><td><div class="ris-skeleton" style="height:32px;max-width:160px"></div></td><td class="ris-small">skeleton</td></tr>
+          <tr><td>Updated</td><td colspan="3"><button class="ris-btn ris-btn--ghost ris-btn--sm" onclick="this.closest('tr').classList.remove('ris-data-updated');void this.closest('tr').offsetWidth;this.closest('tr').classList.add('ris-data-updated')">Simulate data refresh → row flash</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">Charts</h2>
+    <span class="ris-eyebrow">js/ris-charts.js · SVG, zero dependencies · neon glow · Tactical HUD Scrubber (hover/touch or keyboard arrows) · phosphor micro-sweep · 100% real data</span>
+    <div style="display:flex; gap:10px; margin-bottom:14px; align-items:center; flex-wrap:wrap;">
+      <button class="ris-btn ris-btn--secondary ris-btn--sm" id="btn-replay-charts">
+        <svg class="ris-icon"><use href="#ris-refresh"></use></svg>
+        Replay Animations
+      </button>
+      <button class="ris-btn ris-btn--secondary ris-btn--sm" id="btn-stream-charts">
+        <svg class="ris-icon"><use href="#ris-pulse"></use></svg>
+        <span id="txt-stream-charts">Start Live Telemetry Stream</span>
+      </button>
+      <span class="ris-mono" style="font-size:10px; color:var(--ris-fg-meta)">Continuous 4.5s phosphor sweep · entry animation on viewport scroll</span>
+    </div>
+    <div class="ris-grid ris-grid--2">
+      <div class="ris-panel"><div class="ris-panel-head"><span class="ris-label">HR · 7 Days</span><span class="ris-chip ris-chip--cyan">line</span></div><div class="ris-panel-body" id="ch-line"></div></div>
+      <div class="ris-panel"><div class="ris-panel-head"><span class="ris-label">Steps · Weekly</span><span class="ris-chip ris-chip--accent">bars</span></div><div class="ris-panel-body" id="ch-bars"></div></div>
+      <div class="ris-panel"><div class="ris-panel-head"><span class="ris-label">Live EEG</span><span class="ris-chip ris-chip--violet">wave</span></div><div class="ris-panel-body" id="ch-wave"></div></div>
+      <div class="ris-panel"><div class="ris-panel-head"><span class="ris-label">EEG Bands</span><span class="ris-chip ris-chip--violet">bands</span></div><div class="ris-panel-body" id="ch-bands"></div></div>
+      <div class="ris-panel"><div class="ris-panel-head"><span class="ris-label">Stress · Today</span><span class="ris-chip ris-chip--cyan">intraday</span></div><div class="ris-panel-body" id="ch-intraday"></div></div>
+    </div>
+    <div class="spec-demo" style="margin-top:14px">
+      <span class="ris-mono">sparkline:</span><span id="ch-spark" style="width:96px"></span>
+      <span class="ris-mono">gauge:</span><span id="ch-gauge" style="width:120px"></span>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">FX — minimal · opt-in</h2>
+    <span class="ris-eyebrow">css/ris-fx.css · decorative, opt-in, never enforced by components · disabled under reduced-motion</span>
+    <div class="spec-demo" style="gap:28px">
+      <span class="ris-h1 ris-holo">RELIC</span>
+      <span class="ris-mono">loading<span class="ris-caret"></span></span>
+    </div>
+
+    <span class="ris-label" style="display:block;margin:18px 0 8px">Active / live states — motion = enhancement, always labeled · motionless under reduced-motion</span>
+    <div class="ris-grid ris-grid--4">
+      <div class="ris-panel ris-acquiring"><div class="ris-panel-body">
+        <span class="ris-label" style="color:var(--ris-red)">Live acquisition</span>
+        <p class="ris-small" style="margin:6px 0 0">Breathing border · <code>.ris-acquiring</code> on panel.</p>
+        <span class="ris-rec" style="margin-top:10px">Rec</span>
+      </div></div>
+      <div class="ris-panel"><div class="ris-panel-body">
+        <span class="ris-label">Recording</span>
+        <p class="ris-small" style="margin:6px 0 8px">Pulsing red dot · <code>.ris-rec</code>.</p>
+        <span class="ris-rec">Rec · 00:42</span>
+      </div></div>
+      <div class="ris-panel"><div class="ris-panel-body">
+        <span class="ris-label">Playing</span>
+        <p class="ris-small" style="margin:6px 0 8px">Equalizer · <code>.ris-playing</code> (4 <code>&lt;i&gt;</code>).</p>
+        <span class="ris-row" style="gap:8px"><span class="ris-playing"><i></i><i></i><i></i><i></i></span><span class="ris-mono">Live EEG</span></span>
+      </div></div>
+      <div class="ris-panel ris-scan" style="min-height:118px"><div class="ris-panel-body">
+        <span class="ris-label" style="color:var(--ris-cyan)">Scanning</span>
+        <p class="ris-small" style="margin:6px 0 0">Sweep · <code>.ris-scan</code> · BLE scan / search.</p>
+      </div></div>
+    </div>
+    <div class="ris-grid ris-grid--3" style="margin-top:14px">
+      <div class="ris-panel" style="min-height:150px">
+        <div class="ris-panel-body">
+          <span class="ris-label">Holo (logos/brands only)</span>
+          <p class="ris-small">Signature brand accent: trademark shimmer. The only gradient-text in the system.</p>
+          <span class="ris-chip ris-chip--green"><i class="dot"></i>Signal OK</span>
+        </div>
+      </div>
+      <div class="ris-panel" style="min-height:150px">
+        <div class="ris-panel-body">
+          <span class="ris-label">Terminal caret</span>
+          <p class="ris-small">Streaming cursor for live console / text output.</p>
+          <span class="ris-chip ris-chip--red">NO SIGNAL</span>
+        </div>
+      </div>
+      <div class="ris-panel" style="min-height:150px">
+        <div class="ris-panel-body">
+          <span class="ris-label">Boot reveal</span>
+          <p class="ris-small">Subtle entrance stagger on view mount (opt-in, disabled under reduced-motion).</p>
+          <button class="ris-btn ris-btn--sm ris-btn--secondary" id="boot-demo">Replay boot reveal ▶</button>
+        </div>
+      </div>
+    </div>
+    <div class="ris-grid ris-grid--3" id="boot-target" style="margin-top:14px">
+      <div class="ris-kpi"><span class="kpi-label">Module 1</span><div class="kpi-value">ON</div></div>
+      <div class="ris-kpi" style="--ris-kpi-accent:var(--ris-accent-2)"><span class="kpi-label">Module 2</span><div class="kpi-value">ON</div></div>
+      <div class="ris-kpi" style="--ris-kpi-accent:var(--ris-green)"><span class="kpi-label">Module 3</span><div class="kpi-value">ON</div></div>
+    </div>
+  </section>
+
+  <section class="spec-section" id="motion-v2">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h2 class="ris-h2">Motion System v2 (Tactical Cyber HUD Architecture)</h2>
+        <span class="ris-eyebrow">Zero reflow · 60fps · CSS Grid disclosure · HUD Radar Sweep · WCAG 2.2 AA</span>
+      </div>
+      <a href="motion-lab.html" class="ris-btn ris-btn--primary ris-btn--sm" style="text-decoration:none;">
+        Open Interactive Motion Lab (A11y &amp; LAN Test) &rarr;
+      </a>
+    </div>
+
+    <div class="ris-grid ris-grid--3" style="margin-top:18px;">
+      <!-- Accordion Grid Demo -->
+      <div class="spec-col" style="max-width:none;">
+        <span class="ris-label">1. Accordion Disclosure (.ris-acc)</span>
+        <div class="ris-acc" id="doc-acc-1" style="margin-top:6px;">
+          <div class="ris-acc-item" data-open="true">
+            <button class="ris-acc-trigger" aria-expanded="true" onclick="toggleDocAcc(this)">
+              <span>[ 01 ] // ENCRYPTED CHANNEL</span>
+              <span class="ris-acc-chevron">▼</span>
+            </button>
+            <div class="ris-acc-drawer">
+              <div class="ris-acc-body">
+                <div class="ris-acc-body-inner">
+                  Smooth CSS Grid <code>0fr &rarr; 1fr</code> transition in 200ms (<code>--ris-dur-base</code>). Zero reflow/jank.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ris-acc-item" data-open="false">
+            <button class="ris-acc-trigger" aria-expanded="false" onclick="toggleDocAcc(this)">
+              <span>[ 02 ] // NEURAL SIGNATURE</span>
+              <span class="ris-acc-chevron">▼</span>
+            </button>
+            <div class="ris-acc-drawer">
+              <div class="ris-acc-body">
+                <div class="ris-acc-body-inner">
+                  Asymmetric decryption key verified.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Radar Viewport Demo -->
+      <div class="spec-col" style="max-width:none;">
+        <span class="ris-label">2. Radar Sweep HUD (.ris-radar)</span>
+        <div class="ris-panel ris-radar" style="margin-top:6px; min-height:160px; display:flex; flex-direction:column; justify-content:space-between; padding:12px;">
+          <div style="display:flex; justify-content:space-between; font-family:var(--ris-font-mono); font-size:10px; color:var(--ris-accent); z-index:3;">
+            <span>BEARING: 084&deg;</span>
+            <span>FREQ: 14.82 GHz</span>
+          </div>
+          <div style="text-align:center; font-family:var(--ris-font-mono); font-size:11px; font-weight:700; color:var(--ris-fg1); z-index:3;">
+            &bull; ACTIVE SWEEP (2.2s) &bull;
+          </div>
+          <div class="ris-serial" style="margin:0; z-index:3;">
+            TARGETS: <b>0 IDENTIFIED</b> · STATUS: <b>LOCK</b>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast & Switch Demo -->
+      <div class="spec-col" style="max-width:none;">
+        <span class="ris-label">3. Micro-Interactions &amp; HUD Toast</span>
+        <div class="ris-panel" style="margin-top:6px; padding:14px; display:flex; flex-direction:column; gap:14px;">
+          <label class="ris-switch">
+            <input type="checkbox" checked>
+            <span>ACTIVE NEURAL OVERLAY</span>
+          </label>
+          <button class="ris-btn ris-btn--secondary ris-btn--sm" onclick="spawnDocToast()">
+            EMIT HUD TOAST (4s)
+          </button>
+          <div class="ris-serial" style="margin:0;">
+            PRESS FEEDBACK: <b>80ms SNAP</b> · <b>SCALE 0.97</b>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">Icons (Tabler Icons · MIT License)</h2>
+    <span class="ris-eyebrow" id="icon-count">sprite ris-icons.svg · Tabler Icons MIT · 24×24 · stroke 1.75 currentColor</span>
+    <div class="icon-grid" id="icons"></div>
+  </section>
+
+  <section class="spec-section">
+    <h2 class="ris-h2">Accessibility — Summary</h2>
+    <div class="spec-col" style="max-width:72ch">
+      <p class="ris-body">
+        Token contrast verified ≥4.5:1 (normal text) on bg/surface across both
+        themes; fg4 reserved for placeholder/disabled. 2px cyan focus ring on
+        <code class="ris-kbd">:focus-visible</code>. All animations halt under
+        <code class="ris-kbd">prefers-reduced-motion</code>. Minimum targets: buttons 36px,
+        form controls ≥24px (WCAG 2.5.8). State never communicated by color alone.
+        Skip-nav included. ARIA patterns documented in <a href="https://github.com/yuzushi-dev/relic-interface-system/blob/main/COMPONENTS.md" style="color:var(--ris-accent)" target="_blank" rel="noopener">COMPONENTS.md</a>.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<!-- Bottom nav: mobile app-shell chrome (visible only <768px via ris.css) -->
+<nav class="ris-bottomnav" aria-label="Navigation (mobile)">
+  <a class="ris-nav-link" aria-current="page" href="#main"><svg class="ris-icon" aria-hidden="true"><use href="#ris-home"/></svg>Home</a>
+  <a class="ris-nav-link" href="#"><svg class="ris-icon" aria-hidden="true"><use href="#ris-users"/></svg>Contacts</a>
+  <a class="ris-nav-link" href="#"><svg class="ris-icon" aria-hidden="true"><use href="#ris-crosshair"/></svg>Radar</a>
+  <a class="ris-nav-link" href="#"><svg class="ris-icon" aria-hidden="true"><use href="#ris-file"/></svg>Journal</a>
+</nav>
+
+<!-- Modal demo -->
+<div class="ris-modal-backdrop" id="modal" hidden>
+  <div class="ris-modal ris-scanlines" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="ris-modal-head">
+      <span class="ris-h3" id="modal-title">Confirm Deletion</span>
+      <button class="ris-btn ris-btn--ghost ris-btn--sm ris-btn--icon" aria-label="Close" onclick="modal.hidden=true"><svg class="ris-icon" aria-hidden="true"><use href="#ris-close"/></svg></button>
+    </div>
+    <div class="ris-modal-body">
+      <p class="ris-body">Delete session <span class="ris-mono">muse_2026-06-10_2315</span>? This action cannot be undone.</p>
+    </div>
+    <div class="ris-modal-foot">
+      <button class="ris-btn ris-btn--ghost" onclick="modal.hidden=true">Cancel</button>
+      <button class="ris-btn ris-btn--danger" onclick="modal.hidden=true">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="ris-toast-stack" id="toasts" role="status" aria-live="polite"></div>
+
+<!-- Drawer demo -->
+<div class="ris-drawer-backdrop" id="drawer-bd" hidden></div>
+<aside class="ris-drawer" id="drawer" role="dialog" aria-label="Session Details" aria-modal="true">
+  <div class="ris-drawer-head">
+    <span class="ris-h3">Session Details</span>
+    <button class="ris-btn ris-btn--ghost ris-btn--sm ris-btn--icon" aria-label="Close drawer" id="drawer-close"><svg class="ris-icon" aria-hidden="true"><use href="#ris-close"/></svg></button>
+  </div>
+  <div class="ris-drawer-body">
+    <div class="ris-stack">
+      <span class="ris-chip ris-chip--violet">muse_2026-06-10_2315</span>
+      <p class="ris-small">Duration 22 min · 4 markers · dominant alpha.</p>
+      <div class="ris-field"><label>Notes</label><textarea class="ris-textarea" placeholder="Add note…"></textarea></div>
+      <button class="ris-btn ris-btn--primary">Save</button>
+    </div>
+  </div>
+</aside>
+
+<script src="js/ris-charts.js"></script>
+<script>
+const root = document.documentElement;
+
+/* Charts demo */
+RisCharts.line(document.getElementById('ch-line'),
+  [62,58,64,61,57,55,59,63,60,56,54,58,61,57], { label: '7-day HR, mean 59 bpm', unit: ' bpm' });
+RisCharts.bars(document.getElementById('ch-bars'),
+  [6400,8200,5100,9800,7400,11200,8412], { label: 'Steps weekly', highlight: 6, unit: ' steps', categories: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] });
+RisCharts.wave(document.getElementById('ch-wave'), { label: 'Live EEG (demo)' });
+RisCharts.bands(document.getElementById('ch-bands'), [
+  { name: 'delta', value: 0.34, color: 'var(--ris-cyan)' },
+  { name: 'theta', value: 0.48, color: 'var(--ris-green)' },
+  { name: 'alpha', value: 0.82, color: 'var(--ris-violet)' },
+  { name: 'beta',  value: 0.41, color: 'var(--ris-magenta)' },
+  { name: 'gamma', value: 0.22, color: 'var(--ris-orange)' },
+], { label: 'EEG Bands: dominant alpha 0.82' });
+/* intraday: daily trend with baseline band + peak markers */
+(function () {
+  const day = new Date(); day.setHours(0, 0, 0, 0);
+  const pts = [];
+  for (let m = 6 * 60; m <= 22 * 60; m += 20) {
+    const t = day.getTime() + m * 60000;
+    // demo profile: calm morning, afternoon peaks
+    const base = 34 + 8 * Math.sin((m - 600) / 280);
+    const peak = (m > 740 && m < 960) ? 22 * Math.exp(-Math.pow((m - 870) / 70, 2)) : 0;
+    pts.push({ t, v: Math.round(base + peak + (Math.random() * 4 - 2)) });
+  }
+  RisCharts.intraday(document.getElementById('ch-intraday'), pts, {
+    baseline: { median: 36, lo: 30, hi: 48 }, peakThreshold: 55, unit: ' pts',
+    label: 'Stress today, afternoon peaks 12-16',
+  });
+})();
+RisCharts.spark(document.getElementById('ch-spark'), [3,5,4,7,6,9,8,11]);
+RisCharts.gauge(document.getElementById('ch-gauge'), 0.68, { caption: 'BATT' });
+
+/* Charts interactive controls: replay & live telemetry stream */
+const replayBtn = document.getElementById('btn-replay-charts');
+if (replayBtn) {
+  replayBtn.onclick = () => RisCharts.replay(document.querySelector('.ris-grid--2'));
+}
+
+const streamBtn = document.getElementById('btn-stream-charts');
+const streamTxt = document.getElementById('txt-stream-charts');
+let streamTimer = null;
+let hrPoints = [62,58,64,61,57,55,59,63,60,56,54,58,61,57];
+const hrLineEl = document.getElementById('ch-line');
+
+if (streamBtn) {
+  streamBtn.onclick = () => {
+    if (streamTimer) {
+      clearInterval(streamTimer);
+      streamTimer = null;
+      streamTxt.textContent = 'Start Live Telemetry Stream';
+      streamBtn.classList.remove('ris-btn--primary');
+    } else {
+      streamTxt.textContent = 'Stop Live Stream';
+      streamBtn.classList.add('ris-btn--primary');
+      streamTimer = setInterval(() => {
+        const last = hrPoints[hrPoints.length - 1];
+        const delta = Math.round((Math.random() - 0.5) * 6);
+        const next = Math.max(52, Math.min(92, last + delta));
+        hrPoints.push(next);
+        if (hrPoints.length > 20) hrPoints.shift();
+        hrLineEl.innerHTML = '';
+        RisCharts.line(hrLineEl, hrPoints, {
+          label: `Live HR, latest ${next} bpm`,
+          unit: ' bpm',
+          animate: false
+        });
+      }, 1200);
+    }
+  };
+}
+
+/* Drawer + dropzone demo */
+const drawer = document.getElementById('drawer'), drawerBd = document.getElementById('drawer-bd');
+function setDrawer(open) { drawer.dataset.open = String(open); drawerBd.hidden = !open; }
+document.getElementById('open-drawer').onclick = () => setDrawer(true);
+document.getElementById('drawer-close').onclick = () => setDrawer(false);
+drawerBd.onclick = () => setDrawer(false);
+const dz = document.getElementById('dz');
+['dragenter','dragover'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.dataset.drag = 'true'; }));
+['dragleave','drop'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.dataset.drag = 'false'; }));
+
+/* Boot reveal replay */
+document.getElementById('boot-demo').onclick = () => {
+  const t = document.getElementById('boot-target');
+  t.classList.remove('ris-boot'); void t.offsetWidth; t.classList.add('ris-boot');
+};
+const themeBtn = document.getElementById('theme');
+themeBtn.onclick = () => {
+  const light = root.dataset.theme !== 'light';
+  const newTheme = light ? 'light' : 'dark';
+  root.dataset.theme = newTheme;
+  themeBtn.setAttribute('aria-pressed', String(light));
+  themeBtn.textContent = light ? '◐ LIGHT' : '◐ DARK';
+  try { localStorage.setItem('ris-theme', newTheme); } catch (_) {}
+};
+const brandSelect = document.getElementById('brand');
+brandSelect.onchange = e => {
+  root.dataset.brand = e.target.value;
+  try { localStorage.setItem('ris-brand', e.target.value); } catch (_) {}
+};
+
+// Sync UI controls with current documentElement state (set in <head>)
+(function syncChromeUI() {
+  try {
+    if (brandSelect && root.dataset.brand) {
+      brandSelect.value = root.dataset.brand;
+    }
+    if (themeBtn) {
+      const isLight = root.dataset.theme === 'light';
+      themeBtn.setAttribute('aria-pressed', String(isLight));
+      themeBtn.textContent = isLight ? '◐ LIGHT' : '◐ DARK';
+    }
+  } catch (_) {}
+})();
+
+const modal = document.getElementById('modal');
+document.getElementById('open-modal').onclick = () => { modal.hidden = false; };
+modal.addEventListener('click', e => { if (e.target === modal) modal.hidden = true; });
+addEventListener('keydown', e => { if (e.key === 'Escape') { modal.hidden = true; if (typeof setDrawer === 'function') setDrawer(false); } });
+
+function toast(title, kind, body) {
+  const el = document.createElement('div');
+  el.className = 'ris-toast' + (kind ? ' ris-toast--' + kind : '');
+  el.innerHTML = `<div><span class="title">${title}</span>${body || ''}</div>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+
+function toggleDocAcc(btn) {
+  const item = btn.closest('.ris-acc-item');
+  const isOpen = item.getAttribute('data-open') === 'true';
+  item.setAttribute('data-open', isOpen ? 'false' : 'true');
+  btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+}
+
+function spawnDocToast() {
+  toast('HUD TELEMETRY UPDATED', '', 'Sensor telemetry synchronization packet received.');
+}
+
+/* Palette swatches — read computed token values live (theme/brand reactive) */
+const TOKENS = ['accent','accent-2','yellow','cyan','red','green','violet','magenta','orange','fg1','fg2','fg3'];
+function renderSwatches() {
+  const cs = getComputedStyle(root);
+  document.getElementById('swatches').innerHTML = TOKENS.map(t => {
+    const v = cs.getPropertyValue('--ris-' + t).trim();
+    return `<div class="swatch"><div class="chip" style="background:var(--ris-${t})"></div>
+      <div class="meta"><b>--ris-${t}</b>${v}</div></div>`;
+  }).join('');
+}
+new MutationObserver(renderSwatches).observe(root, { attributes: true });
+
+/* Build the icon grid synchronously from the inline Tabler sprite */
+(function() {
+  const ids = [...document.querySelectorAll('#ris-icon-sprite symbol[id^="ris-"]')].map(s => s.id);
+  document.getElementById('icons').innerHTML = ids.map(id =>
+    `<div class="icon-cell"><svg class="ris-icon ris-icon--lg" aria-hidden="true"><use href="#${id}"/></svg><span>${id.slice(4)}</span></div>`
+  ).join('');
+  document.getElementById('icon-count').textContent =
+    `Tabler Icons (MIT) · ${ids.length} glyphs · 24×24 · stroke 1.75 currentColor`;
+  renderSwatches();
+})();
+</script>
+</body>
+</html>
