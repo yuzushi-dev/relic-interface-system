@@ -445,7 +445,7 @@
 <!-- Topbar Navigation & Controls -->
 <header class="ris-topbar">
   <a href="index.html" class="ris-eyebrow" style="color:var(--ris-accent);white-space:nowrap;text-decoration:none">RELIC INTERFACE SYSTEM</a>
-  <span class="ris-chip" style="white-space:nowrap">v2.9.0</span>
+  <span class="ris-chip" style="white-space:nowrap">v2.10.0</span>
   <span class="spacer"></span>
   <label class="ris-field" style="flex-direction:row;align-items:center;gap:6px;margin:0">
     <span class="ris-label" style="margin:0">Brand</span>
@@ -509,6 +509,53 @@
     <span class="a11y-score">Focus ring: <strong id="m-focus">…</strong></span>
     <span class="a11y-score" style="margin-left:auto;">Measured now, for this theme and brand</span>
   </div>
+
+  <!-- 2.10 — POPUPS, SIGNAL, NOISE -->
+  <section class="unified-stage" id="motion-210" aria-labelledby="motion-210-h">
+    <div class="unified-stage-header">
+      <h2 class="ris-h2" id="motion-210-h" style="margin:0">Popups &middot; Signal &middot; Noise</h2>
+      <div class="ris-wrap" role="group" aria-label="Noise level">
+        <button type="button" class="ris-btn ris-btn--sm" data-noise-set="calm" aria-pressed="false">Calm</button>
+        <button type="button" class="ris-btn ris-btn--sm ris-btn--primary" data-noise-set="tactical" aria-pressed="true">Tactical</button>
+        <button type="button" class="ris-btn ris-btn--sm" data-noise-set="overdrive" aria-pressed="false">Overdrive</button>
+      </div>
+    </div>
+    <div class="ris-stage" id="stage-210" data-noise="tactical" style="padding:28px;border:1px solid var(--ris-line)">
+      <i class="ris-deco ris-deco--scan" aria-hidden="true"></i>
+      <i class="ris-deco ris-deco--slab" aria-hidden="true"></i>
+      <i class="ris-deco ris-deco--hazard" aria-hidden="true"></i>
+      <i class="ris-deco ris-deco--tear" aria-hidden="true"></i>
+      <h3 class="ris-h1" style="margin:14px 0 8px"><span class="ris-offset" data-text="Night session">Night session</span></h3>
+      <p class="ris-body" style="margin:0 0 18px;max-width:70ch">Calm stops the decoration. Overdrive snaps the loud layers into place once. Motion that tells a state, such as the recording dot, runs at every level.</p>
+      <div class="ris-wrap" style="align-items:center;margin-bottom:22px">
+        <span class="ris-rec">Recording</span>
+        <span class="ris-holo ris-h3" style="margin:0">RELIC</span>
+        <button type="button" class="ris-btn ris-btn--sm" id="boot-210">Replay boot</button>
+      </div>
+      <div class="ris-grid ris-boot" id="boot-stage" style="grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))">
+        <div class="ris-panel" id="signal-210" data-signal="live">
+          <div class="ris-panel-head"><span class="ris-label">Heart rate</span><span class="ris-signal-tag" role="status">Live</span></div>
+          <div class="ris-panel-body"><div class="ris-numeric" style="font-size:44px">62</div><div class="ris-small">Updated 1 second ago</div></div>
+        </div>
+        <div class="ris-stack">
+          <span class="ris-label" id="signal-210-l">Signal</span>
+          <div class="ris-wrap" role="group" aria-labelledby="signal-210-l">
+            <button type="button" class="ris-btn ris-btn--sm" data-signal-set="live" aria-pressed="true">Live</button>
+            <button type="button" class="ris-btn ris-btn--sm" data-signal-set="stale" aria-pressed="false">Stale</button>
+            <button type="button" class="ris-btn ris-btn--sm" data-signal-set="lost" aria-pressed="false">Lost</button>
+          </div>
+          <span class="ris-small">The panel tears once, for 180ms, when the signal changes to stale or lost. Never on load.</span>
+        </div>
+        <div class="ris-stack">
+          <span class="ris-label">Popup</span>
+          <div class="ris-wrap">
+            <button type="button" class="ris-btn ris-btn--sm" id="pop-210" aria-haspopup="dialog" aria-expanded="false">Open popover</button>
+          </div>
+          <span class="ris-small">In 140ms from the trigger's side, out in 80ms.</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- UNIFIED STAGE DEMO -->
   <div class="unified-stage">
@@ -887,6 +934,69 @@
   };
   new MutationObserver(measure).observe(root, { attributes: true });
   measure();
+})();
+</script>
+<script>
+(() => {
+  const press = (attr, on) => document.querySelectorAll(`[${attr}]`).forEach((b) => {
+    b.setAttribute('aria-pressed', String(b === on));
+    if (attr === 'data-noise-set') b.classList.toggle('ris-btn--primary', b === on);
+  });
+  const stage = document.getElementById('stage-210');
+  document.querySelectorAll('[data-noise-set]').forEach((b) => { b.onclick = () => { stage.dataset.noise = b.dataset.noiseSet; press('data-noise-set', b); }; });
+
+  const boot = document.getElementById('boot-stage');
+  document.getElementById('boot-210').onclick = () => { boot.classList.remove('ris-boot'); void boot.offsetWidth; boot.classList.add('ris-boot'); };
+
+  const panel = document.getElementById('signal-210');
+  const text = { live: ['Live', '62', 'Updated 1 second ago'], stale: ['Stale', '62', 'Last reading 14 minutes ago'], lost: ['Signal lost', '--', 'Sensor missing since 03:12'] };
+  document.querySelectorAll('[data-signal-set]').forEach((b) => {
+    b.onclick = () => {
+      const [state, value, age] = text[b.dataset.signalSet];
+      panel.dataset.signal = b.dataset.signalSet;
+      panel.querySelector('.ris-signal-tag').textContent = state;
+      panel.querySelector('.ris-numeric').textContent = value;
+      panel.querySelector('.ris-small').textContent = age;
+      press('data-signal-set', b);
+    };
+  });
+
+  // What the React popups do: closed at once for the user, the inert node fades out
+  const trigger = document.getElementById('pop-210');
+  let pop = null;
+  const close = () => {
+    const node = pop;
+    if (!node) return;
+    pop = null;
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.removeAttribute('aria-controls');
+    if (node.contains(document.activeElement)) {
+      trigger.focus();
+      // A press on the bare page moves focus to <body> right after this
+      setTimeout(() => { if (document.activeElement === document.body) trigger.focus(); });
+    }
+    node.inert = true;
+    node.dataset.closing = '';
+    Promise.allSettled(node.getAnimations().map((a) => a.finished)).then(() => node.remove());
+  };
+  trigger.onclick = () => {
+    if (pop) return close();
+    const box = trigger.getBoundingClientRect();
+    pop = document.createElement('div');
+    pop.id = 'pop-210-panel';
+    pop.tabIndex = -1;
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'Sensor 03');
+    pop.className = 'ris-popover';
+    pop.style.cssText = `position:absolute;left:${Math.max(8, Math.min(box.left, innerWidth - 268)) + scrollX}px;top:${box.bottom + 4 + scrollY}px;width:260px`;
+    pop.innerHTML = '<strong>Sensor 03</strong><div class="ris-small">Battery 68%, last sync 2 minutes ago.</div>';
+    document.body.append(pop);
+    pop.focus({ preventScroll: true });
+    trigger.setAttribute('aria-expanded', 'true');
+    trigger.setAttribute('aria-controls', pop.id);
+  };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' || (e.key === 'Tab' && pop)) close(); });
+  addEventListener('pointerdown', (e) => { if (pop && !pop.contains(e.target) && e.target !== trigger) close(); });
 })();
 </script>
 </body>

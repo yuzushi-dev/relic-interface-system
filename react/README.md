@@ -1,9 +1,9 @@
-# @relic-ui/react (v2.9.0)
+# @relic-ui/react (v2.10.0)
 
 > **Tactical Cyber React + TypeScript UI Kit for Relic Interface System (RIS v2)**.
 > Built for high-density forensic instruments, biometric telemetry, and cyberpunk operational HUDs.
 
-[![Version](https://img.shields.io/badge/version-2.9.0-e6a23c.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-2.10.0-e6a23c.svg)](package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-6fb3c9.svg)](tsconfig.json)
 [![WCAG](https://img.shields.io/badge/WCAG-2.2_AA-5fae84.svg)](GUIDELINES.md)
 [![Motion](https://img.shields.io/badge/Motion-Zero_Reflow-d45565.svg)](GUIDELINES.md)
@@ -597,6 +597,8 @@ Relic Interface System components natively inherit variables set on `<html>`:
 |---|---|---|---|
 | **Button press** | `80ms` | `--ris-ease-snap` | Immediate tactile confirmation (`scale(0.97)`) |
 | **Hover / Focus** | `140ms` | `--ris-ease-snap` | Snappy state transition |
+| **Popups** | `140ms` in, `80ms` out | `--ris-ease-out` | Enter from the trigger's side; closed at once, only the inert node fades |
+| **Signal degrades** | `180ms`, once | steps | `SignalPanel` tears behind the text when `signal` changes to `stale` or `lost` |
 | **Accordion / Tabs** | `200ms` | `--ris-ease-out` | Smooth zero-reflow layout movement |
 | **Modal / Sheet enter** | `240ms` | `--ris-ease-out` | Fluid entrance (`scale(0.96) → 1`), no ease-in |
 | **Phosphor ambient sweep**| `4.5s` | `linear` | Continuous HUD telemetry micro-pulse |

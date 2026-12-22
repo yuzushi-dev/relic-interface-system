@@ -73,9 +73,9 @@ These three work on `<html>` or on any container; the nearest one wins.
 
 | Attribute | Values | Effect |
 |---|---|---|
-| `data-noise` | `calm` · `tactical` (default) · `overdrive` | Decoration only. `calm` for dense work and long sessions, `overdrive` for landing, boot and hero views. Needs `ris-fx.css`. |
+| `data-noise` | `calm` · `tactical` (default) · `overdrive` | Decoration only, movement included. `calm` for dense work and long sessions, `overdrive` for landing, boot and hero views. Needs `ris-fx.css`. |
 | `data-density` | `compact` 28px · `standard` 36px (default) · `touch` 48px · `auto` | Control height, table rows, padding. `auto` switches to touch sizes on coarse pointers. |
-| `data-signal` | `live` · `stale` · `lost` | On a panel or KPI: how far the reading can be trusted. Always with `.ris-signal-tag` and the age of the reading. |
+| `data-signal` | `live` · `stale` · `lost` | On a panel or KPI: how far the reading can be trusted. Always with `.ris-signal-tag` and the age of the reading. Tears once when it changes to `stale` or `lost`. |
 
 ## Do / Don't
 
@@ -94,6 +94,6 @@ These three work on `<html>` or on any container; the nearest one wins.
 ## Notes
 
 - **Not a framework-bound library**: CSS + class contract. In React/JSX use the same classes in `className`. For Android, a complete Jetpack Compose port is available in `compose/` with token, shape, motion, component, and telemetry chart parity (see `compose/README.md`).
-- **Repository root layout**: RIS v2.9.0 is organized directly at the root of the repository (`css/`, `js/`, `tokens/`, `icons/`, `docs/`, `compose/`).
+- **Repository root layout**: RIS v2.10.0 is organized directly at the root of the repository (`css/`, `js/`, `tokens/`, `icons/`, `docs/`, `compose/`).
 - Live specimen: `python3 -m http.server 8080` → `http://localhost:8080/docs/index.html`, `mobile.html`, `motion-lab.html`.
 - The cyber skin is an **intentional opt-in** over the forensic default (see `GUIDELINES.md §8`): AA preserved, neons tempered, fully reversible across dark and light themes.

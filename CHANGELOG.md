@@ -1,5 +1,17 @@
 # Changelog — RIS
 
+## 2.10.0 — 2026-12-22
+
+**Motion**
+- `Tooltip`, `Popover`, `Menu`, `Combobox` and `DatePicker` enter in 140ms from the side of their trigger and fade out in 80ms. They still close at once: focus, Escape and `aria-expanded` do not wait, and the fading node is inert, together with anything it had opened. The `CommandPalette` panel enters like `Modal`.
+- A panel or KPI tears once, for 180ms, when `data-signal` changes to `stale` or `lost`. Never on load, always behind the text, and brackets, scanlines and scan lines stay in place.
+- `data-noise` also drives decorative motion: `calm` stops it, `overdrive` doubles its travel and snaps the loud layers into place once. Motion that tells a state runs at every level.
+- `docs/motion-lab.html` shows all three.
+
+**Fixes**
+- With reduced motion, popups no longer show for one frame in the top left corner, and `.ris-boot` content appears without a delay.
+- The heading of a narrow `data-signal` panel wraps instead of overflowing.
+
 ## 2.9.0 — 2026-12-22
 
 **Migration**

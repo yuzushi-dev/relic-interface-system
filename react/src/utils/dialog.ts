@@ -47,7 +47,7 @@ export function closeOutside(target: Node): void {
     });
 }
 export function isFocusLost(): boolean {
-  return !document.activeElement || document.activeElement === document.body;
+  return !document.activeElement || document.activeElement === document.body || !!document.activeElement.closest('[inert]');
 }
 /** The focused element, looking inside open shadow roots. */
 function focusedElement(): HTMLElement | null {

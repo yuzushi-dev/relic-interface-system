@@ -31,15 +31,17 @@ hardcode hex values in components.
   Never behind dense data copy.
 - **Signal and noise are separate layers.** Text, controls, contrast, order and states are the
   *signal* and never change. Decoration is the *noise*: it can be loud, but it is inert
-  (`aria-hidden`, no pointer events, static) and one attribute turns it down:
-  `data-noise="calm|tactical|overdrive"`.
+  (`aria-hidden`, no pointer events) and one attribute turns it down, movement included:
+  `data-noise="calm|tactical|overdrive"`. A decorative layer may move once, when it appears;
+  it never loops. Motion that tells a state (recording, scanning, loading) ignores the dial.
 - **Glitch reinforces, never informs.** Interference may back up a state only when the same state
   is written next to it, with the age of the reading (`data-signal` + `.ris-signal-tag`). Remove
-  the effect and nothing must be lost.
+  the effect and nothing must be lost. It plays once, only when the state changes, never on load,
+  and stays behind the text.
 - **Motion System (Tactical Cyber HUD Architecture)**:
-  1. *Layer-bound timing tokens*: 80ms micro-feedback (`:active scale(0.97)`), 140ms hover/switch, 200ms accordion/tabs, 240ms modal/sheet enter.
+  1. *Layer-bound timing tokens*: 80ms micro-feedback (`:active scale(0.97)`), 140ms hover/switch, 200ms accordion/tabs, 240ms modal/sheet enter. Popups enter in 140ms from the side of their trigger and leave in 80ms.
   2. *No `ease-in` for entering elements*: users expect immediate responsiveness; always use `--ris-ease-out` (`cubic-bezier(0.22, 1, 0.36, 1)`) or `--ris-ease-snap` (`cubic-bezier(0.16, 1, 0.3, 1)`).
-  3. *Composited-only properties*: animate only `transform` and `opacity`. For accordions and disclosures use CSS Grid (`grid-template-rows: 0fr → 1fr`) avoiding layout reflows (`height`) at 60fps.
+  3. *Composited-only properties*: animate only `transform` and `opacity`. One exception: the 180ms signal tear repaints the background of its panel, eight frames at most, so that it stays behind the text. For accordions and disclosures use CSS Grid (`grid-template-rows: 0fr → 1fr`) avoiding layout reflows (`height`) at 60fps.
   4. *Mobile Ergonomics*: `@media (hover: hover)` prevents "sticky hover" on touchscreens; touch targets ≥44px; modals adapt to Bottom Sheets (`.ris-sheet`) with tactical handles and lightweight native touch gestures.
   5. *Light Mode drafting*: continuous ambient effects in Light Mode utilize low-opacity slate/cyan (10-15%) technical blueprint styling to safeguard optical comfort.
 - **Typography**: Archivo (display + body, instrument-grade grotesk), JetBrains

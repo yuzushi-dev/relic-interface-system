@@ -1,6 +1,6 @@
 {
   "name": "@relic-ui/react",
-  "version": "2.9.0",
+  "version": "2.10.0",
   "description": "Tactical cyber React + TypeScript UI Kit for Relic Interface System (RIS v2). Fully typed, WCAG 2.2 AA compliant, tactical zero-reflow motion.",
   "author": "Relic Interface System Team",
   "license": "MIT",

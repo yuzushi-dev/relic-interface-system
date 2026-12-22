@@ -1,5 +1,5 @@
 /**
- * @relic-ui/react v2.9.0
+ * @relic-ui/react v2.10.0
  * Relic Interface System — Tactical Cyber React + TypeScript UI Kit.
  *
  * Fully typed, WCAG 2.2 AA compliant, tactical zero-reflow motion principles.

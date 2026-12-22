@@ -2,6 +2,7 @@
 
 import React, { forwardRef, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useExit } from '../utils/useExit.js';
 import { usePopup, type PopupPlacement } from '../utils/usePopup.js';
 
 export interface TooltipProps extends React.HTMLAttributes<HTMLSpanElement> {
@@ -51,6 +52,17 @@ export const Tooltip = forwardRef<HTMLSpanElement, TooltipProps>(function Toolti
           [children.props['aria-describedby'], open ? id : undefined].filter(Boolean).join(' ') || undefined,
       })
     : children;
+  const exitNode = useExit(open, popupRef, <span
+    ref={popupRef as React.RefObject<HTMLSpanElement>}
+    id={id}
+    role="tooltip"
+    className="ris-tooltip"
+    style={popupStyle}
+    onMouseEnter={cancel}
+    onMouseLeave={hide}
+  >
+    {content}
+  </span>);
   return (
     <span
       ref={ref}
@@ -84,22 +96,7 @@ export const Tooltip = forwardRef<HTMLSpanElement, TooltipProps>(function Toolti
       >
         {child}
       </span>
-      {open &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <span
-            ref={popupRef as React.RefObject<HTMLSpanElement>}
-            id={id}
-            role="tooltip"
-            className="ris-tooltip"
-            style={popupStyle}
-            onMouseEnter={cancel}
-            onMouseLeave={hide}
-          >
-            {content}
-          </span>,
-          document.body,
-        )}
+      {exitNode && typeof document !== 'undefined' && createPortal(exitNode, document.body)}
     </span>
   );
 });

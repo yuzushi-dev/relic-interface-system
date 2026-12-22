@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useId, useState } from 'react';
+import { Closing } from '../utils/useExit.js';
 import { createPortal } from 'react-dom';
 import { useDialog } from '../utils/dialog.js';
 
@@ -55,7 +56,7 @@ const SIZE_WIDTHS: Record<'sm' | 'md' | 'lg' | 'full', string> = {
  * - Scroll-locking on body while active
  */
 export const Modal: React.FC<ModalProps> = ({
-  open,
+  open: wanted,
   onClose,
   title,
   subtitle,
@@ -71,6 +72,8 @@ export const Modal: React.FC<ModalProps> = ({
   className = '',
   style,
 }) => {
+  const closing = React.useContext(Closing);
+  const open = wanted && !closing;
   const [mounted, setMounted] = useState(false);
   const [isDismissing, setIsDismissing] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
@@ -97,7 +100,7 @@ export const Modal: React.FC<ModalProps> = ({
     }
   };
 
-  if (!mounted || (!open && !isDismissing)) {
+  if (closing || !mounted || (!open && !isDismissing)) {
     return null;
   }
 

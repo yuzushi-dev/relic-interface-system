@@ -144,11 +144,24 @@ One attribute each, on `<html>` or any container; the nearest one wins.
   (from `tactical`); `--hazard`, `--slab`, `--ghost`, `--tear` (`overdrive` only).
   `.ris-offset[data-text]` prints a misregistered copy behind a heading; the real text is untouched.
   `.ris-stagger` shifts every other child by 10px without changing the reading order.
+  It also sets how much decoration moves. `calm` stops `.ris-holo`, `.ris-pulse-glow`, `.ris-flicker`,
+  the idle sweep of the charts and the gauge breathing, and shows `.ris-boot` content at once.
+  `overdrive` doubles the travel, and the loud layers snap into place once when they appear.
+  States keep moving at every level: `.ris-rec`, `.ris-acquiring`, `.ris-playing`, `.ris-scan`,
+  `.ris-radar`, `.ris-peak-pulse`, caret, spinner, progress, skeleton.
 - **`data-density="compact|standard|touch|auto"`** sets `--ris-control-h`, `--ris-control-h-sm`,
   `--ris-row-y`, `--ris-pad`. Popups are rendered in `<body>`: set density on `<html>` if they must follow it.
 - **`data-signal="live|stale|lost"`** on `.ris-panel` or `.ris-kpi`. Required content: a
   `.ris-signal-tag` with the state in words, and the age of the reading. The interference is
-  an echo of that text and disappears in forced colors.
+  an echo of that text and disappears in forced colors. Changing the attribute to `stale` or `lost`
+  tears the panel once (180ms, behind the text; none with `data-noise="calm"` or reduced motion).
+  Nothing plays on load. Browsers without `@property`, `color-mix()` or CSS `sin()` skip the tear;
+  so do shadow roots and panels with a `transition` of their own. The resting pattern stays.
+  Do not switch the state more than once a second: each change is a flash, and WCAG 2.3.1 allows three per second at most.
+- **Popups** (`.ris-tooltip`, `.ris-popover`, `.ris-menu` in `<body>`, `.ris-combobox-popup`, `.ris-calendar`)
+  enter by themselves; set `--_pop-from` (default `0 -4px`) for the side they come from. The React
+  components close at once and fade the inert node, with any popup or dialog opened from it.
+  In plain HTML add `inert` and `data-closing`, then remove the element when its animation ends.
 
 ```html
 <div class="ris-panel" data-signal="stale">

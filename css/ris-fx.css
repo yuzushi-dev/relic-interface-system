@@ -12,24 +12,26 @@
      · .ris-boot   — subtle staggered reveal (reduced-motion kills it)
      · glow utils  — opt-in only; never auto-applied by components
      · .ris-caret / .ris-data-updated — functional terminal/telemetry cues
-     · data-noise  — one dial for decorative noise, on .ris-deco layers
+     · data-noise  — one dial for decorative noise and motion
    ========================================================================== */
 
 /* ----------------------------------------------------------------------------
    BOOT REVEAL — staggered power-on for page sections.
    Add .ris-boot to a container; direct children fade-slide in sequence.
-   Subtle by design; fully neutralised under reduced-motion.
+   Subtle by design; fully neutralised under reduced-motion. data-noise="calm" only
+   shortens it to nothing: dropping the animation would replay it on every way back.
+   Leaving calm in the first second after the load still plays what is left of it.
    -------------------------------------------------------------------------- */
-.ris-boot > * { animation: ris-boot-in 0.5s var(--ris-ease-snap) both; }
-.ris-boot > *:nth-child(1) { animation-delay: 0.05s; }
-.ris-boot > *:nth-child(2) { animation-delay: 0.14s; }
-.ris-boot > *:nth-child(3) { animation-delay: 0.23s; }
-.ris-boot > *:nth-child(4) { animation-delay: 0.32s; }
-.ris-boot > *:nth-child(5) { animation-delay: 0.41s; }
-.ris-boot > *:nth-child(6) { animation-delay: 0.50s; }
-.ris-boot > *:nth-child(n+7) { animation-delay: 0.58s; }
+.ris-boot > * { animation: ris-boot-in var(--_boot, 0.5s) var(--ris-ease-snap) both; }
+.ris-boot > *:nth-child(1) { animation-delay: calc(var(--_boot, 0.5s) * 0.1); }
+.ris-boot > *:nth-child(2) { animation-delay: calc(var(--_boot, 0.5s) * 0.28); }
+.ris-boot > *:nth-child(3) { animation-delay: calc(var(--_boot, 0.5s) * 0.46); }
+.ris-boot > *:nth-child(4) { animation-delay: calc(var(--_boot, 0.5s) * 0.64); }
+.ris-boot > *:nth-child(5) { animation-delay: calc(var(--_boot, 0.5s) * 0.82); }
+.ris-boot > *:nth-child(6) { animation-delay: calc(var(--_boot, 0.5s) * 1); }
+.ris-boot > *:nth-child(n+7) { animation-delay: calc(var(--_boot, 0.5s) * 1.16); }
 @keyframes ris-boot-in {
-  from { opacity: 0; transform: translateY(8px); clip-path: inset(0 0 100% 0); }
+  from { opacity: 0; transform: translateY(calc(8px * var(--_gain, 1))); clip-path: inset(0 0 100% 0); }
   60%  { clip-path: inset(0 0 0 0); }
   to   { opacity: 1; transform: none; }
 }
@@ -41,10 +43,10 @@
 .ris-glow-text     { text-shadow: 0 0 6px currentColor, 0 0 18px var(--ris-accent-glow); }
 .ris-glow-text--2  { text-shadow: 0 0 6px currentColor, 0 0 18px var(--ris-accent-2-glow); }
 .ris-glow-border   { box-shadow: var(--ris-glow-accent); }
-.ris-pulse-glow    { animation: ris-pulse-glow 2.2s var(--ris-ease) infinite; }
+.ris-pulse-glow    { animation: var(--_ambient, ris-pulse-glow 2.2s var(--ris-ease) infinite); }
 @keyframes ris-pulse-glow {
   0%, 100% { box-shadow: 0 0 0 1px var(--ris-accent-line), 0 0 10px var(--ris-accent-glow); }
-  50%      { box-shadow: 0 0 0 1px var(--ris-accent-line), 0 0 26px var(--ris-accent-glow); }
+  50%      { box-shadow: 0 0 0 1px var(--ris-accent-line), 0 0 calc(10px + 16px * var(--_gain, 1)) var(--ris-accent-glow); }
 }
 
 /* ----------------------------------------------------------------------------
@@ -77,7 +79,7 @@
   background-size: 240% 100%;
   -webkit-background-clip: text; background-clip: text; /* unslop-ignore */
   -webkit-text-fill-color: transparent; color: transparent;
-  animation: ris-holo 5.5s linear infinite;
+  animation: var(--_ambient, ris-holo 5.5s linear infinite);
 }
 @keyframes ris-holo { to { background-position: -240% 0; } }
 
@@ -236,8 +238,9 @@
 /* Ambient idle micro-sweep across grid */
 .ris-chart-ambient-sweep {
   pointer-events: none;
+  display: var(--_ambient, inline); /* ris-charts drives it with SMIL, which CSS cannot stop */
   will-change: transform, opacity;
-  animation: ris-chart-sweep 5.5s linear infinite;
+  animation: var(--_ambient, ris-chart-sweep 5.5s linear infinite);
 }
 @keyframes ris-chart-sweep {
   0%   { transform: translateX(-100%); opacity: 0; }
@@ -268,7 +271,7 @@
 
 /* Active Gauge segment breathing */
 .ris-gauge-breathing {
-  animation: ris-gauge-breathing 2.2s ease-in-out infinite;
+  animation: var(--_ambient, ris-gauge-breathing 2.2s ease-in-out infinite);
 }
 @keyframes ris-gauge-breathing {
   0%, 100% { opacity: 1; filter: drop-shadow(0 0 1px currentColor); }
@@ -347,7 +350,14 @@ svg.has-active-bar rect.ris-bar-col:not(:hover):not(.is-active) {
 /* ----------------------------------------------------------------------------
    NOISE — data-noise="calm|tactical|overdrive" on <html> or any container.
    The nearest one wins. It only drives decoration: text, controls, contrast
-   and reading order are the same at every level. Static by design.
+   and reading order are the same at every level.
+
+   It also sets how much decoration moves (--_ambient, --_gain):
+     calm       boot, holo, flicker, pulse-glow, chart sweep and gauge breathing stop
+     tactical   as designed
+     overdrive  wider travel; loud layers snap into place once, never in a loop
+   Motion that tells a state (rec, acquiring, playing, scan, radar, peak, caret,
+   spinner, progress, skeleton) runs at every level.
 
      <section class="ris-stage" data-noise="overdrive">
        <i class="ris-deco ris-deco--hazard" aria-hidden="true"></i>
@@ -357,10 +367,10 @@ svg.has-active-bar rect.ris-bar-col:not(:hover):not(.is-active) {
    Quiet layers (scan, barcode) show from "tactical"; loud ones only in
    "overdrive". .ris-deco must be empty or aria-hidden.
    -------------------------------------------------------------------------- */
-:root, [data-noise="tactical"] { --_deco: block; --_loud: none; --_offset: none; --_stagger: 0px; --_ambient: initial; }
+:root, [data-noise="tactical"] { --_deco: block; --_loud: none; --_offset: none; --_stagger: 0px; --_ambient: initial; --_gain: 1; --_boot: 0.5s; }
 [data-noise="tactical"]        { --ris-clip: 10px; --ris-clip-sm: 6px; --ris-clip-lg: 16px; }
-[data-noise="calm"]            { --_deco: none;  --_loud: none; --_offset: none; --_stagger: 0px; --_ambient: none; --ris-clip: 10px; --ris-clip-sm: 6px; --ris-clip-lg: 16px; }
-[data-noise="overdrive"]       { --_deco: block; --_loud: block; --_offset: block; --_stagger: 10px; --_ambient: initial; --ris-clip: 20px; --ris-clip-sm: 9px; --ris-clip-lg: 26px; }
+[data-noise="calm"]            { --_deco: none;  --_loud: none; --_offset: none; --_stagger: 0px; --_ambient: none; --_gain: 0; --_boot: 0s; --ris-clip: 10px; --ris-clip-sm: 6px; --ris-clip-lg: 16px; }
+[data-noise="overdrive"]       { --_deco: block; --_loud: block; --_offset: block; --_stagger: 10px; --_ambient: initial; --_gain: 2; --_boot: 0.5s; --ris-clip: 20px; --ris-clip-sm: 9px; --ris-clip-lg: 26px; }
 
 .ris-stage { position: relative; isolation: isolate; overflow: clip; background: var(--ris-bg); }
 .ris-deco { position: absolute; z-index: -1; pointer-events: none; user-select: none; display: var(--_deco); }
@@ -382,6 +392,13 @@ svg.has-active-bar rect.ris-bar-col:not(:hover):not(.is-active) {
   position: absolute; left: 5px; top: 3px; z-index: -1; white-space: nowrap;
   color: var(--ris-red-fill); opacity: 0.7;
 }
+/* Loud layers exist only in overdrive: each plays once, when it appears */
+.ris-deco--hazard { animation: ris-deco-x 160ms var(--ris-ease-out); --_from: -100%; }
+.ris-deco--slab { animation: ris-deco-x 240ms var(--ris-ease-out); --_from: 100%; }
+.ris-deco--tear { animation: ris-misregister 420ms steps(1); }
+.ris-offset::before { animation: ris-misregister 420ms steps(1); }
+@keyframes ris-deco-x { from { translate: var(--_from) 0; } }
+@keyframes ris-misregister { 0% { translate: 16px -3px; } 25% { translate: -11px 2px; } 50% { translate: 7px 0; } 75% { translate: -3px 1px; } }
 .ris-stagger > :nth-child(even) { translate: 0 var(--_stagger); }
 
 /* Keep the original lines available below a calm container. */
@@ -409,11 +426,12 @@ svg.has-active-bar rect.ris-bar-col:not(:hover):not(.is-active) {
    (ris.css already kills all animation; here we undo layout-breaking states.)
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  .ris-boot > * { opacity: 1; transform: none; clip-path: none; filter: none; }
+  .ris-boot > * { animation: none; opacity: 1; transform: none; clip-path: none; filter: none; }
   .ris-caret { animation: none; }
   .ris-data-updated { animation: none; }
   .ris-pulse-glow { animation: none; }
   .ris-holo { animation: none; background-position: 50% 0; }
+  .ris-deco, .ris-offset::before { animation: none; }
   /* stati live: fermi ma riconoscibili */
   .ris-rec::before { animation: none; box-shadow: 0 0 8px var(--ris-red-glow); }
   .ris-acquiring   { animation: none; box-shadow: 0 0 0 1px var(--ris-red-line), 0 0 12px var(--ris-red-glow); }

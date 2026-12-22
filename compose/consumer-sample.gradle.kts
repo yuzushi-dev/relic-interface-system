@@ -75,12 +75,12 @@ dependencies {
     // -------------------------------------------------------------------------
     // Option A: JitPack Dependency (Release tag or commit hash)
     // -------------------------------------------------------------------------
-    implementation("com.github.yuzushi-dev:relic-interface-system:2.9.0")
+    implementation("com.github.yuzushi-dev:relic-interface-system:2.10.0")
 
     // -------------------------------------------------------------------------
     // Option B: Maven Central / Internal Maven Registry
     // -------------------------------------------------------------------------
-    // implementation("dev.relic:interface-system:2.9.0")
+    // implementation("dev.relic:interface-system:2.10.0")
 
     // -------------------------------------------------------------------------
     // Option C: Local Project Module (e.g. monorepo or submodule)

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { Closing } from './useExit.js';
 import { addLayer, closeOutside, isTopLayer, type Layer } from './dialog.js';
 
 export type PopupPlacement = 'bottom' | 'top' | 'right';
@@ -24,13 +25,15 @@ const START: CSSProperties = { position: 'fixed', left: 0, top: 0 };
 
 /** Positions a popup and handles dismissal. Render its element in a body portal, only while open. */
 export function usePopup({
-  open,
+  open: wanted,
   onClose,
   placement = 'bottom',
   matchWidth = false,
   maxHeight: cap = Infinity,
   passive = false,
 }: PopupOptions) {
+  const closing = useContext(Closing);
+  const open = wanted && !closing;
   const triggerRef = useRef<HTMLElement>(null);
   const popupRef = useRef<HTMLElement>(null);
   const closeRef = useRef(onClose);
@@ -63,12 +66,14 @@ export function usePopup({
       const side = placement === 'right' && !fitsRight && !fitsLeft ? 'bottom' : placement;
       let left = side === 'right' ? a.right + gap : a.left;
       let top = a.top;
+      let from = fitsRight ? '-4px 0' : '4px 0';
       let space = height - 2 * margin;
       if (side !== 'right') {
         const above = Math.max(0, a.top - gap - margin);
         const below = Math.max(0, height - margin - a.bottom - gap);
         const [wanted, other] = side === 'top' ? [above, below] : [below, above];
         const useAbove = (side === 'top') === (wanted >= natural || wanted >= other);
+        from = useAbove ? '0 4px' : '0 -4px';
         space = useAbove ? above : below;
         top = useAbove ? a.top - gap - Math.min(natural, space) : a.bottom + gap;
       } else if (!fitsRight) left = a.left - b.width - gap;
@@ -76,6 +81,7 @@ export function usePopup({
       left = Math.max(margin, Math.min(left, width - margin - b.width));
       if (side === 'right') top = Math.max(margin, Math.min(top, height - margin - Math.min(natural, space)));
       const next: CSSProperties = {
+        ...({ '--_pop-from': from } as CSSProperties),
         position: 'fixed',
         left,
         top,
@@ -92,6 +98,7 @@ export function usePopup({
         minWidth: matchWidth ? `${a.width}px` : '',
         visibility: 'visible',
       });
+      popup.style.setProperty('--_pop-from', from);
       setPopupStyle(next);
     };
     const restoreFocus = () => {

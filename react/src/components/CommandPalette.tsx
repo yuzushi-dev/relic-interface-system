@@ -2,6 +2,7 @@
 
 import {
   forwardRef,
+  useContext,
   useEffect,
   useId,
   useRef,
@@ -9,6 +10,7 @@ import {
   type HTMLAttributes,
   type KeyboardEvent,
 } from 'react';
+import { Closing } from '../utils/useExit.js';
 import { createPortal } from 'react-dom';
 import { addLayer, isTopLayer, lockScroll, trapTab, type Layer } from '../utils/dialog.js';
 import { normalize } from '../utils/normalize.js';
@@ -39,7 +41,7 @@ export interface CommandPaletteProps extends Omit<HTMLAttributes<HTMLDivElement>
 }
 export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(function CommandPalette(
   {
-    open,
+    open: wanted,
     onOpenChange,
     items,
     label = 'Command palette',
@@ -53,6 +55,8 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
   },
   ref,
 ) {
+  const closing = useContext(Closing);
+  const open = wanted && !closing;
   const [mounted, setMounted] = useState(false);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef(onOpenChange);

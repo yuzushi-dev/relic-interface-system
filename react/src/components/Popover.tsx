@@ -2,6 +2,7 @@
 
 import React, { forwardRef, useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useExit } from '../utils/useExit.js';
 import { usePopup, type PopupPlacement } from '../utils/usePopup.js';
 import { tabStops } from '../utils/dialog.js';
 
@@ -57,6 +58,40 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
     if (visible && popupStyle.visibility !== 'hidden')
       (popupRef.current ? tabStops(popupRef.current)[0] ?? popupRef.current : null)?.focus();
   }, [visible, mounted, popupRef, popupStyle.visibility]);
+  const exitNode = useExit(visible && mounted, popupRef, <div
+    ref={popupRef as React.RefObject<HTMLDivElement>}
+    id={id}
+    role="dialog"
+    tabIndex={-1}
+    onKeyDown={(event) => {
+      if (event.key !== 'Tab' || event.defaultPrevented || !event.currentTarget.contains(event.target as Node)) return;
+      const elements = tabStops(event.currentTarget);
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      if (document.activeElement === event.currentTarget && !event.shiftKey && first) {
+        event.preventDefault();
+        event.stopPropagation();
+        first.focus();
+        return;
+      }
+      if (
+        !first ||
+        (event.shiftKey && document.activeElement === event.currentTarget) ||
+        (event.shiftKey && document.activeElement === first) ||
+        (!event.shiftKey && document.activeElement === last)
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        triggerRef.current?.focus();
+        setOpen(false);
+      }
+    }}
+    aria-label={label}
+    className="ris-popover"
+    style={popupStyle}
+  >
+    {children}
+  </div>);
   return (
     <div ref={ref} className={className} style={style} {...props}>
       <button
@@ -70,45 +105,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
       >
         {trigger}
       </button>
-      {visible &&
-        mounted &&
-        createPortal(
-          <div
-            ref={popupRef as React.RefObject<HTMLDivElement>}
-            id={id}
-            role="dialog"
-            tabIndex={-1}
-            onKeyDown={(event) => {
-              if (event.key !== 'Tab' || event.defaultPrevented || !event.currentTarget.contains(event.target as Node)) return;
-              const elements = tabStops(event.currentTarget);
-              const first = elements[0];
-              const last = elements[elements.length - 1];
-              if (document.activeElement === event.currentTarget && !event.shiftKey && first) {
-                event.preventDefault();
-                event.stopPropagation();
-                first.focus();
-                return;
-              }
-              if (
-                !first ||
-                (event.shiftKey && document.activeElement === event.currentTarget) ||
-                (event.shiftKey && document.activeElement === first) ||
-                (!event.shiftKey && document.activeElement === last)
-              ) {
-                event.preventDefault();
-                event.stopPropagation();
-                triggerRef.current?.focus();
-                setOpen(false);
-              }
-            }}
-            aria-label={label}
-            className="ris-popover"
-            style={popupStyle}
-          >
-            {children}
-          </div>,
-          document.body,
-        )}
+      {exitNode && typeof document !== 'undefined' && createPortal(exitNode, document.body)}
     </div>
   );
 });

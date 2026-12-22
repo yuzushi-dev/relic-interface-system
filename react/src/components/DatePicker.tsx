@@ -1,6 +1,7 @@
 'use client';
 import React, { forwardRef, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useExit } from '../utils/useExit.js';
 import { useFormReset } from '../utils/useFormReset.js';
 import { usePopup } from '../utils/usePopup.js';
 
@@ -153,6 +154,119 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(function
       popup.triggerRef.current?.focus();
     }
   };
+  const exitNode = useExit(open && !!day && !!start, popup.popupRef, day && start ? (
+<div
+    ref={popup.popupRef as React.Ref<HTMLDivElement>}
+    style={popup.popupStyle}
+    className="ris-calendar"
+    role="dialog"
+    aria-modal="true"
+    aria-label={calendarLabel}
+    onKeyDown={(event) => {
+      if (event.key !== 'Tab') return;
+      const buttons = Array.from(
+        event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
+      ).filter((button) => button.tabIndex >= 0);
+      const firstButton = buttons[0];
+      const lastButton = buttons[buttons.length - 1];
+      if (event.shiftKey && document.activeElement === firstButton) {
+        event.preventDefault();
+        lastButton?.focus();
+      } else if (!event.shiftKey && document.activeElement === lastButton) {
+        event.preventDefault();
+        firstButton?.focus();
+      }
+    }}
+  >
+    <div className="ris-calendar-head">
+      <button
+        type="button"
+        className="ris-btn ris-btn--icon ris-btn--sm"
+        aria-label={previousMonthLabel}
+        disabled={!inRange(addMonths(day, -1))}
+        onClick={() => move(addMonths(day, -1), false)}
+      >
+        ‹
+      </button>
+      <span className="ris-calendar-title" aria-live="polite">
+        {formatter.format(day)}
+      </span>
+      <button
+        type="button"
+        className="ris-btn ris-btn--icon ris-btn--sm"
+        aria-label={nextMonthLabel}
+        disabled={!inRange(addMonths(day, 1))}
+        onClick={() => move(addMonths(day, 1), false)}
+      >
+        ›
+      </button>
+    </div>
+    <div
+      className="ris-calendar-grid"
+      role="grid"
+      aria-label={formatter.format(day)}
+      onKeyDown={(event) => {
+        let next: Date | null = null;
+        if (event.key === 'ArrowLeft') next = addDays(day, -1);
+        if (event.key === 'ArrowRight') next = addDays(day, 1);
+        if (event.key === 'ArrowUp') next = addDays(day, -7);
+        if (event.key === 'ArrowDown') next = addDays(day, 7);
+        if (event.key === 'Home') next = addDays(day, -((day.getUTCDay() - startWeek + 7) % 7));
+        if (event.key === 'End') next = addDays(day, 6 - ((day.getUTCDay() - startWeek + 7) % 7));
+        if (event.key === 'PageUp') next = addMonths(day, event.shiftKey ? -12 : -1);
+        if (event.key === 'PageDown') next = addMonths(day, event.shiftKey ? 12 : 1);
+        if (next) {
+          event.preventDefault();
+          move(next, true);
+        }
+      }}
+    >
+      <div className="ris-calendar-row" role="row" style={{ gridColumn: '1 / -1' }}>
+        {Array.from({ length: 7 }, (_, index) => {
+          const date = addDays(start, index);
+          return (
+            <div
+              className="ris-calendar-weekday"
+              role="columnheader"
+              aria-label={weekdayLong.format(date)}
+              key={index}
+            >
+              {weekdayShort.format(date)}
+            </div>
+          );
+        })}
+      </div>
+      {Array.from({ length: 6 }, (_, week) => (
+        <div className="ris-calendar-row" role="row" key={week} style={{ gridColumn: '1 / -1' }}>
+          {Array.from({ length: 7 }, (_, index) => {
+            const date = addDays(start, week * 7 + index);
+            if (!inRange(date)) return <div role="gridcell" key={index} />;
+            const s = iso(date);
+            return (
+              <div role="gridcell" key={s} aria-selected={s === current}>
+                <button
+                  id={`${inputId}-${s}`}
+                  type="button"
+                  className="ris-calendar-day"
+                  data-outside={date.getUTCMonth() !== day.getUTCMonth() ? 'true' : undefined}
+                  data-selected={s === current ? 'true' : undefined}
+                  aria-pressed={s === current}
+                  aria-current={s === today ? 'date' : undefined}
+                  tabIndex={s === iso(day) ? 0 : -1}
+                  aria-disabled={unavailable(s) || undefined}
+                  aria-label={fullDate.format(date)}
+                  onClick={() => select(date)}
+                >
+                  {date.getUTCDate()}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  </div>
+) : null);
   return (
     <div className="ris-field" data-invalid={message ? true : undefined}>
       {label && (
@@ -226,124 +340,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(function
           {message || helperText}
         </span>
       )}
-      {open &&
-        day &&
-        start &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            ref={popup.popupRef as React.Ref<HTMLDivElement>}
-            style={popup.popupStyle}
-            className="ris-calendar"
-            role="dialog"
-            aria-modal="true"
-            aria-label={calendarLabel}
-            onKeyDown={(event) => {
-              if (event.key !== 'Tab') return;
-              const buttons = Array.from(
-                event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
-              ).filter((button) => button.tabIndex >= 0);
-              const firstButton = buttons[0];
-              const lastButton = buttons[buttons.length - 1];
-              if (event.shiftKey && document.activeElement === firstButton) {
-                event.preventDefault();
-                lastButton?.focus();
-              } else if (!event.shiftKey && document.activeElement === lastButton) {
-                event.preventDefault();
-                firstButton?.focus();
-              }
-            }}
-          >
-            <div className="ris-calendar-head">
-              <button
-                type="button"
-                className="ris-btn ris-btn--icon ris-btn--sm"
-                aria-label={previousMonthLabel}
-                disabled={!inRange(addMonths(day, -1))}
-                onClick={() => move(addMonths(day, -1), false)}
-              >
-                ‹
-              </button>
-              <span className="ris-calendar-title" aria-live="polite">
-                {formatter.format(day)}
-              </span>
-              <button
-                type="button"
-                className="ris-btn ris-btn--icon ris-btn--sm"
-                aria-label={nextMonthLabel}
-                disabled={!inRange(addMonths(day, 1))}
-                onClick={() => move(addMonths(day, 1), false)}
-              >
-                ›
-              </button>
-            </div>
-            <div
-              className="ris-calendar-grid"
-              role="grid"
-              aria-label={formatter.format(day)}
-              onKeyDown={(event) => {
-                let next: Date | null = null;
-                if (event.key === 'ArrowLeft') next = addDays(day, -1);
-                if (event.key === 'ArrowRight') next = addDays(day, 1);
-                if (event.key === 'ArrowUp') next = addDays(day, -7);
-                if (event.key === 'ArrowDown') next = addDays(day, 7);
-                if (event.key === 'Home') next = addDays(day, -((day.getUTCDay() - startWeek + 7) % 7));
-                if (event.key === 'End') next = addDays(day, 6 - ((day.getUTCDay() - startWeek + 7) % 7));
-                if (event.key === 'PageUp') next = addMonths(day, event.shiftKey ? -12 : -1);
-                if (event.key === 'PageDown') next = addMonths(day, event.shiftKey ? 12 : 1);
-                if (next) {
-                  event.preventDefault();
-                  move(next, true);
-                }
-              }}
-            >
-              <div className="ris-calendar-row" role="row" style={{ gridColumn: '1 / -1' }}>
-                {Array.from({ length: 7 }, (_, index) => {
-                  const date = addDays(start, index);
-                  return (
-                    <div
-                      className="ris-calendar-weekday"
-                      role="columnheader"
-                      aria-label={weekdayLong.format(date)}
-                      key={index}
-                    >
-                      {weekdayShort.format(date)}
-                    </div>
-                  );
-                })}
-              </div>
-              {Array.from({ length: 6 }, (_, week) => (
-                <div className="ris-calendar-row" role="row" key={week} style={{ gridColumn: '1 / -1' }}>
-                  {Array.from({ length: 7 }, (_, index) => {
-                    const date = addDays(start, week * 7 + index);
-                    if (!inRange(date)) return <div role="gridcell" key={index} />;
-                    const s = iso(date);
-                    return (
-                      <div role="gridcell" key={s} aria-selected={s === current}>
-                        <button
-                          id={`${inputId}-${s}`}
-                          type="button"
-                          className="ris-calendar-day"
-                          data-outside={date.getUTCMonth() !== day.getUTCMonth() ? 'true' : undefined}
-                          data-selected={s === current ? 'true' : undefined}
-                          aria-pressed={s === current}
-                          aria-current={s === today ? 'date' : undefined}
-                          tabIndex={s === iso(day) ? 0 : -1}
-                          aria-disabled={unavailable(s) || undefined}
-                          aria-label={fullDate.format(date)}
-                          onClick={() => select(date)}
-                        >
-                          {date.getUTCDate()}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          </div>,
-          document.body,
-        )}
+      {exitNode && typeof document !== 'undefined' && createPortal(exitNode, document.body)}
     </div>
   );
 });

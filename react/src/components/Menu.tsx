@@ -1,6 +1,7 @@
 'use client';
 import React, { forwardRef, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useExit } from '../utils/useExit.js';
 import { usePopup } from '../utils/usePopup.js';
 
 export interface MenuItem {
@@ -75,6 +76,57 @@ export const Menu = forwardRef<HTMLButtonElement, MenuProps>(function Menu(
   const focus = (index: number) => {
     if (items.length) refs.current[(index + items.length) % items.length]?.focus();
   };
+  const exitNode = useExit(shown && mounted, popupRef, <div
+    id={id}
+    role="menu"
+    aria-label={menuLabel ?? label}
+    className="ris-menu"
+    ref={popupRef as React.RefObject<HTMLDivElement>}
+    style={popupStyle}
+    onKeyDown={(e) => {
+      if (e.defaultPrevented || !e.currentTarget.contains(e.target as Node)) return;
+      const index = refs.current.findIndex((el) => el === document.activeElement);
+      if (e.key === 'Tab') {
+        e.stopPropagation();
+        triggerRef.current?.focus();
+        setShown(false);
+        return;
+      }
+      if (e.key === 'ArrowDown') focus(index + 1);
+      else if (e.key === 'ArrowUp') focus(index - 1);
+      else if (e.key === 'Home') focus(0);
+      else if (e.key === 'End') focus(items.length - 1);
+      else if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const offset = [...items.slice(index + 1), ...items.slice(0, index + 1)].findIndex((item) =>
+          item.label.toLocaleLowerCase().startsWith(e.key.toLocaleLowerCase()),
+        );
+        if (offset >= 0) focus((index + 1 + offset) % items.length);
+      } else return;
+      e.preventDefault();
+      e.stopPropagation();
+    }}
+  >
+    {items.map((item, index) => (
+      <React.Fragment key={item.id}>
+        {item.separator && <div role="separator" className="ris-menu-sep" />}
+        <button
+          type="button"
+          role="menuitem"
+          tabIndex={-1}
+          aria-disabled={item.disabled || undefined}
+          className={`ris-menu-item${item.danger ? ' ris-menu-item--danger' : ''}`}
+          ref={(el) => {
+            refs.current[index] = el;
+          }}
+          onClick={() => activate(item)}
+        >
+          {item.icon && <span aria-hidden="true">{item.icon}</span>}
+          <span>{item.label}</span>
+          {item.shortcut && <kbd className="ris-kbd ris-menu-shortcut">{item.shortcut}</kbd>}
+        </button>
+      </React.Fragment>
+    ))}
+  </div>);
   return (
     <>
       <button
@@ -108,63 +160,7 @@ export const Menu = forwardRef<HTMLButtonElement, MenuProps>(function Menu(
       >
         {label}
       </button>
-      {shown &&
-        mounted &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            id={id}
-            role="menu"
-            aria-label={menuLabel ?? label}
-            className="ris-menu"
-            ref={popupRef as React.RefObject<HTMLDivElement>}
-            style={popupStyle}
-            onKeyDown={(e) => {
-              if (e.defaultPrevented || !e.currentTarget.contains(e.target as Node)) return;
-              const index = refs.current.findIndex((el) => el === document.activeElement);
-              if (e.key === 'Tab') {
-                e.stopPropagation();
-                triggerRef.current?.focus();
-                setShown(false);
-                return;
-              }
-              if (e.key === 'ArrowDown') focus(index + 1);
-              else if (e.key === 'ArrowUp') focus(index - 1);
-              else if (e.key === 'Home') focus(0);
-              else if (e.key === 'End') focus(items.length - 1);
-              else if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
-                const offset = [...items.slice(index + 1), ...items.slice(0, index + 1)].findIndex((item) =>
-                  item.label.toLocaleLowerCase().startsWith(e.key.toLocaleLowerCase()),
-                );
-                if (offset >= 0) focus((index + 1 + offset) % items.length);
-              } else return;
-              e.preventDefault();
-              e.stopPropagation();
-            }}
-          >
-            {items.map((item, index) => (
-              <React.Fragment key={item.id}>
-                {item.separator && <div role="separator" className="ris-menu-sep" />}
-                <button
-                  type="button"
-                  role="menuitem"
-                  tabIndex={-1}
-                  aria-disabled={item.disabled || undefined}
-                  className={`ris-menu-item${item.danger ? ' ris-menu-item--danger' : ''}`}
-                  ref={(el) => {
-                    refs.current[index] = el;
-                  }}
-                  onClick={() => activate(item)}
-                >
-                  {item.icon && <span aria-hidden="true">{item.icon}</span>}
-                  <span>{item.label}</span>
-                  {item.shortcut && <kbd className="ris-kbd ris-menu-shortcut">{item.shortcut}</kbd>}
-                </button>
-              </React.Fragment>
-            ))}
-          </div>,
-          document.body,
-        )}
+      {exitNode && typeof document !== 'undefined' && createPortal(exitNode, document.body)}
     </>
   );
 });

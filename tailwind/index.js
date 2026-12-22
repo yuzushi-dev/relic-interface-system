@@ -1,7 +1,7 @@
 /**
  * @file index.js
  * @package @relic-ui/tailwind
- * @version 2.9.0
+ * @version 2.10.0
  * 
  * Relic Interface System (RIS v2) Tailwind CSS Plugin.
  * Provides custom utilities (chamfers, scanlines, hud-grid, glows)

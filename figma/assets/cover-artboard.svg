@@ -1,6 +1,6 @@
 <svg width="1920" height="1080" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
   <!-- ===================================================================== -->
-  <!-- RELIC INTERFACE SYSTEM (RIS v2.9.0) — OFFICIAL STORE & COMMUNITY COVER -->
+  <!-- RELIC INTERFACE SYSTEM (RIS v2.10.0) — OFFICIAL STORE & COMMUNITY COVER -->
   <!-- 1920x1080 (16:9) Cover Artwork: Cybernetic Brutalist UI & Telemetry HUD -->
   <!-- ===================================================================== -->
 
@@ -312,13 +312,13 @@
       SYSTEM
     </text>
 
-    <!-- Version & Tier Badge (RIS v2.9.0 PRO STUDIO) -->
+    <!-- Version & Tier Badge (RIS v2.10.0 PRO STUDIO) -->
     <g transform="translate(0, 230)">
       <polygon points="0,0 300,0 310,10 310,48 10,48 0,38" fill="#e6a23c" />
       <polygon points="3,3 297,3 307,13 307,45 13,45 3,35" fill="#07090a" />
       <circle cx="24" cy="24" r="5" fill="#e6a23c" filter="url(#glow-amber)" />
       <text x="38" y="30" fill="#e6a23c" font-family="'Chakra Petch', sans-serif" font-size="18" font-weight="700" letter-spacing="0.12em">
-        RIS v2.9.0 PRO STUDIO
+        RIS v2.10.0 PRO STUDIO
       </text>
     </g>
 

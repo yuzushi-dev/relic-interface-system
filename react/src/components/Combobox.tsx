@@ -2,6 +2,7 @@
 
 import React, { forwardRef, useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useExit } from '../utils/useExit.js';
 import { normalize } from '../utils/normalize.js';
 import { useFormReset } from '../utils/useFormReset.js';
 import { usePopup } from '../utils/usePopup.js';
@@ -102,6 +103,36 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   }, props.form);
   const ownDescription = error ? `${inputId}-error` : helperText ? `${inputId}-help` : undefined;
   const description = [props['aria-describedby'], ownDescription].filter(Boolean).join(' ') || undefined;
+  const exitNode = useExit(open, popupRef, <div
+      ref={popupRef as React.RefObject<HTMLDivElement>}
+      style={popupStyle}
+      className="ris-combobox-popup"
+    >
+      <ul id={listId} role="listbox">
+        {filtered.map((o, i) => (
+          <li
+            id={`${listId}-${i}`}
+            key={o.value}
+            className="ris-combobox-option"
+            role="option"
+            data-active={i === activeIndex ? true : undefined}
+            aria-selected={o.value === selected}
+            aria-disabled={o.disabled || undefined}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              if (!o.disabled) choose(o.value);
+            }}
+          >
+            {o.label}
+          </li>
+        ))}
+      </ul>
+      {(loading || !filtered.length) && (
+        <span className="ris-combobox-status" role="status" onMouseDown={(e) => e.preventDefault()}>
+          {loading ? loadingText : emptyText}
+        </span>
+      )}
+    </div>);
   return (
     <div className="ris-field" data-invalid={error ? true : undefined}>
       {label && (
@@ -222,41 +253,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
             ×
           </button>
         )}
-        {open &&
-          typeof document !== 'undefined' &&
-          createPortal(
-            <div
-              ref={popupRef as React.RefObject<HTMLDivElement>}
-              style={popupStyle}
-              className="ris-combobox-popup"
-            >
-              <ul id={listId} role="listbox">
-                {filtered.map((o, i) => (
-                  <li
-                    id={`${listId}-${i}`}
-                    key={o.value}
-                    className="ris-combobox-option"
-                    role="option"
-                    data-active={i === activeIndex ? true : undefined}
-                    aria-selected={o.value === selected}
-                    aria-disabled={o.disabled || undefined}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => {
-                      if (!o.disabled) choose(o.value);
-                    }}
-                  >
-                    {o.label}
-                  </li>
-                ))}
-              </ul>
-              {(loading || !filtered.length) && (
-                <span className="ris-combobox-status" role="status" onMouseDown={(e) => e.preventDefault()}>
-                  {loading ? loadingText : emptyText}
-                </span>
-              )}
-            </div>,
-            document.body,
-          )}
+        {exitNode && typeof document !== 'undefined' && createPortal(exitNode, document.body)}
       </div>
       {error ? (
         <span id={ownDescription} className="ris-field-error" role="alert">

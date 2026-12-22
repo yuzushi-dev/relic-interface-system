@@ -96,7 +96,7 @@ afterEvaluate {
             register<MavenPublication>("release") {
                 groupId = "dev.relic"
                 artifactId = "interface-system"
-                version = "2.9.0"
+                version = "2.10.0"
 
                 from(components["release"])
 

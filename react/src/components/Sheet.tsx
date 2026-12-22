@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState, useId } from 'react';
+import { Closing } from '../utils/useExit.js';
 import { createPortal } from 'react-dom';
 import { useDialog } from '../utils/dialog.js';
 
@@ -44,7 +45,7 @@ export interface SheetProps {
  * - Focus trap, ESC key listener, and body scroll lock
  */
 export const Sheet: React.FC<SheetProps> = ({
-  open,
+  open: wanted,
   onClose,
   title,
   subtitle,
@@ -58,6 +59,8 @@ export const Sheet: React.FC<SheetProps> = ({
   className = '',
   style,
 }) => {
+  const closing = React.useContext(Closing);
+  const open = wanted && !closing;
   const [mounted, setMounted] = useState(false);
   const [isDismissing, setIsDismissing] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -145,7 +148,7 @@ export const Sheet: React.FC<SheetProps> = ({
     }
   };
 
-  if (!mounted || (!open && !isDismissing)) {
+  if (closing || !mounted || (!open && !isDismissing)) {
     return null;
   }
 
