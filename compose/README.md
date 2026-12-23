@@ -1,4 +1,4 @@
-# RIS — Jetpack Compose Port (v2.10.0)
+# RIS — Jetpack Compose Port (v2.11.0)
 
 Native Android / Jetpack Compose port of the **Relic Interface System (RIS)** with full support for both the v2 forensic baseline palette and the **Tactical Cyber** skin (`RisCyberSkin`), unified with the Tactical HUD Motion System and real-time telemetry.
 
@@ -27,7 +27,7 @@ Then add the dependency in your application's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.yuzushi-dev:relic-interface-system:2.10.0")
+    implementation("com.github.yuzushi-dev:relic-interface-system:2.11.0")
 }
 ```
 
@@ -39,7 +39,7 @@ If consuming from a Maven repository configured with artifact publishing coordin
 
 ```kotlin
 dependencies {
-    implementation("dev.relic:interface-system:2.10.0")
+    implementation("dev.relic:interface-system:2.11.0")
 }
 ```
 

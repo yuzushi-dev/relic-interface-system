@@ -1,6 +1,6 @@
 {
   "$schema": "https://design-tokens.github.io/community-group/format/",
-  "$description": "RIS — Relic Interface System v2.10.0 Community Preview Design Tokens (Tokens Studio & W3C DTCG). Includes Foundations, Dark/Light Core, Relic and BioHub brands.",
+  "$description": "RIS — Relic Interface System v2.11.0 Community Preview Design Tokens (Tokens Studio & W3C DTCG). Includes Foundations, Dark/Light Core, Relic and BioHub brands.",
   "global": {
     "fontFamily": {
       "display": {
@@ -234,7 +234,7 @@
       "brand-biohub"
     ],
     "edition": "community-preview",
-    "version": "2.10.0",
-    "upgradeInfo": "Upgrade to RIS v2.10.0 Pro Studio for complete token sets: Omnikon & Neutral brands, Case-Context Skins (Sealed Dossier, Field Collection, Night Archive), Tactical Cyber HUD neon system, and semantic stream taxonomy."
+    "version": "2.11.0",
+    "upgradeInfo": "Upgrade to RIS v2.11.0 Pro Studio for complete token sets: Omnikon & Neutral brands, Case-Context Skins (Sealed Dossier, Field Collection, Night Archive), Tactical Cyber HUD neon system, and semantic stream taxonomy."
   }
 }

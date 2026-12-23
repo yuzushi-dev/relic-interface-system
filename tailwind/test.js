@@ -13,7 +13,7 @@ console.log('--- Testing @relic-ui/tailwind ---');
 const pkgPath = path.join(__dirname, 'package.json');
 const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
 assert.strictEqual(pkg.name, '@relic-ui/tailwind', 'Package name must match');
-assert.strictEqual(pkg.version, '2.10.0', 'Package version must be 2.10.0');
+assert.strictEqual(pkg.version, '2.11.0', 'Package version must be 2.11.0');
 assert.strictEqual(pkg.main, 'index.js', 'Package main must be index.js');
 console.log('✓ package.json verified');
 

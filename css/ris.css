@@ -661,20 +661,23 @@ button, a, input, select, textarea, .ris-btn, .ris-nav-link, .ris-listrow, .ris-
 .ris-switch-desc { font-family: var(--ris-font-mono); font-size: var(--ris-text-xs); color: var(--ris-fg3); }
 
 /* Range slider */
+/* The element is the target, at least 24px high; the track is drawn inside it */
 .ris-slider {
-  appearance: none; width: 100%; height: 6px; margin: 8px 0;
-  background: var(--ris-void);
-  border: 1px solid var(--ris-control-line);
-  outline-offset: 4px;
+  --_track: 6px; --_thumb: 18px; --_edge: var(--ris-control-line);
+  appearance: none; width: 100%; height: max(24px, calc(var(--ris-control-h-sm) - 4px)); margin: 0;
+  background: none; border: 0; cursor: pointer;
 }
+.ris-slider::-webkit-slider-runnable-track { box-sizing: border-box; height: var(--_track); background: var(--ris-void); border: 1px solid var(--_edge); }
+.ris-slider::-moz-range-track { box-sizing: border-box; height: var(--_track); background: var(--ris-void); border: 1px solid var(--_edge); }
+.ris-slider:disabled { cursor: not-allowed; }
 .ris-slider::-webkit-slider-thumb {
-  appearance: none; width: 14px; height: 18px;
+  appearance: none; width: 14px; height: var(--_thumb); margin-top: calc((var(--_track) - var(--_thumb)) / 2 - 1px);
   background: var(--ris-accent-fill);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), 50% 100%, 0 calc(100% - 5px));
   cursor: ew-resize;
 }
 .ris-slider::-moz-range-thumb {
-  width: 14px; height: 18px; border: 0; border-radius: 0;
+  width: 14px; height: var(--_thumb); border: 0; border-radius: 0;
   background: var(--ris-accent-fill);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), 50% 100%, 0 calc(100% - 5px));
   cursor: ew-resize;

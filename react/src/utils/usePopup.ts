@@ -118,6 +118,8 @@ export function usePopup({
     const removeLayer = addLayer(layer);
     const key = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.isComposing || !isTopLayer(layer)) return;
+      // Escape first cancels the drag of a slider, or leaves the point inspected on a chart
+      if ((event.target as Element | null)?.closest?.('[data-captures-escape]')) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       const active = document.activeElement;

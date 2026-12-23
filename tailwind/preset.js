@@ -1,7 +1,7 @@
 /**
  * @file preset.js
  * @package @relic-ui/tailwind
- * @version 2.10.0
+ * @version 2.11.0
  * 
  * Complete Tailwind CSS preset for Relic Interface System (RIS v2).
  * 

@@ -15,7 +15,8 @@ Use this document to instruct agents or engineers to build applications using th
 > - Link CSS in `css/` **in this exact order**:
 >   `ris-tokens.css` → `ris.css` → `ris-advanced.css` (popups, date picker, tree) → `ris-fx.css` (optional) → `ris-skin-cyber.css` (LAST).
 >   Keep `ris-fonts.css` and `fonts/` next to `ris-tokens.css`: it imports them, no external font request.
-> - If telemetry charts are used, load `js/ris-charts.js` (`RisCharts.line`, `bars`, `gauge`, `intraday`, `eeg`).
+> - If telemetry charts are used, load `js/ris-charts.js` (`RisCharts.line`, `bars`, `gauge`, `intraday`, `eegWaveform`). Pass `null` for a missing reading, never 0, and use `RisCharts.update` for live data.
+> - For a two-ended range or events on a time axis, load `js/ris-elements.js` (`<ris-range>`, `<ris-lanes>`, `<ris-chart>`).
 > - Use standard SVG icons from `icons/ris-icons.svg`: `<svg class="ris-icon" aria-hidden="true"><use href="icons/ris-icons.svg#ris-<NAME>"/></svg>` (Tabler Icons MIT base).
 > - Root: `<html data-theme="dark" data-brand="omnikon" data-skin="cyber">` (or `data-theme="light"` for technical drafting mode).
 > - Body: `<body class="ris ris-grid-bg">`.
@@ -27,7 +28,7 @@ Use this document to instruct agents or engineers to build applications using th
 >    Core principles (identity, themes, brands, a11y, motion) → `GUIDELINES.md`.
 > 3. **WCAG 2.2 AA**: contrast ratios (≥4.5:1), `:focus-visible`, target ≥24px (≥44px on mobile),
 >    `prefers-reduced-motion`. **State is never color alone**: always labeled or iconified.
-> 4. **Motion System**: 80ms micro-feedback (`:active scale(0.97)`), 140ms hover, 200ms accordion/tabs, 240ms modal/sheet enter. **Never use `ease-in` for entering elements** (use `--ris-ease-out` or `--ris-ease-snap`). No layout reflows (`transform`/`opacity` and CSS Grid only).
+> 4. **Motion System**: 80ms micro-feedback (`:active scale(0.97)`), 140ms hover, 200ms accordion/tabs, 240ms modal/sheet enter. **Never use `ease-in` for entering elements** (use `--ris-ease-out` or `--ris-ease-snap`). No layout reflows (`transform`/`opacity` and CSS Grid only; one exception, the 180ms signal tear repaints the background of its panel).
 > 5. **Strict Real Data**: No dummy lore, fake hashes, or simulated random metrics in telemetry charts. Every readout must bind 1:1 to dataset values or real sensors.
 > 6. Layout: topbar + rail (desktop) / `.ris-bottomnav` (<768px). Responsive behavior is mandatory. On mobile (<768px), modals adapt to tactical bottom sheets (`.ris-sheet`), and vertical edge rulers (`.ris-ruler`) must NEVER be used on mobile viewports (prevents OLED subpixel artifact illusion).
 > 7. Visual references: `docs/index.html` (desktop), `docs/mobile.html` (mobile shell), and `docs/motion-lab.html` (motion & contrast lab).
@@ -94,6 +95,6 @@ These three work on `<html>` or on any container; the nearest one wins.
 ## Notes
 
 - **Not a framework-bound library**: CSS + class contract. In React/JSX use the same classes in `className`. For Android, a complete Jetpack Compose port is available in `compose/` with token, shape, motion, component, and telemetry chart parity (see `compose/README.md`).
-- **Repository root layout**: RIS v2.10.0 is organized directly at the root of the repository (`css/`, `js/`, `tokens/`, `icons/`, `docs/`, `compose/`).
+- **Repository root layout**: RIS v2.11.0 is organized directly at the root of the repository (`css/`, `js/`, `tokens/`, `icons/`, `docs/`, `compose/`).
 - Live specimen: `python3 -m http.server 8080` → `http://localhost:8080/docs/index.html`, `mobile.html`, `motion-lab.html`.
 - The cyber skin is an **intentional opt-in** over the forensic default (see `GUIDELINES.md §8`): AA preserved, neons tempered, fully reversible across dark and light themes.

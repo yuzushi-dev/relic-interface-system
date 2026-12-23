@@ -1,6 +1,6 @@
 {
   "name": "@relic-ui/tailwind",
-  "version": "2.10.0",
+  "version": "2.11.0",
   "description": "Tailwind CSS plugin and preset for Relic Interface System (RIS v2)",
   "main": "index.js",
   "types": "index.d.ts",

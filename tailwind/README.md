@@ -267,7 +267,7 @@ Replicating a complete military/forensic tactical workstation:
         RELIC // OS
       </div>
       <span class="hidden md:inline font-mono text-xs text-fg3 border-l border-line pl-4">
-        v2.10.0-RELEASE
+        v2.11.0-RELEASE
       </span>
     </div>
 

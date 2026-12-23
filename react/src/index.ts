@@ -1,5 +1,5 @@
 /**
- * @relic-ui/react v2.10.0
+ * @relic-ui/react v2.11.0
  * Relic Interface System — Tactical Cyber React + TypeScript UI Kit.
  *
  * Fully typed, WCAG 2.2 AA compliant, tactical zero-reflow motion principles.
@@ -53,6 +53,8 @@ export {
   GaugeChart,
   Sparkline,
   EegWaveform,
+  IntradayChart,
+  BandsChart,
 } from './components/Charts.js';
 export type {
   LineChartProps,
@@ -60,6 +62,11 @@ export type {
   GaugeChartProps,
   SparklineProps,
   EegWaveformProps,
+  IntradayChartProps,
+  BandsChartProps,
+  Band,
+  IntradayPoint,
+  Sample,
   ScrubPoint,
 } from './components/Charts.js';
 
@@ -104,6 +111,17 @@ export type { CommandPaletteProps, CommandPaletteItem } from './components/Comma
 // Data entry
 export { RadioGroup } from './components/RadioGroup.js';
 export type { RadioGroupProps, RadioOption } from './components/RadioGroup.js';
+export { RangeSlider } from './components/RangeSlider.js';
+export type { RangeSliderProps, RangeValue } from './components/RangeSlider.js';
+export { EventLanes } from './components/EventLanes.js';
+export type {
+  EventLanesProps,
+  Lane,
+  LaneEvent,
+  LaneSelection,
+  LaneShape,
+  LaneTone,
+} from './components/EventLanes.js';
 export { Slider } from './components/Slider.js';
 export type { SliderProps } from './components/Slider.js';
 export { Combobox } from './components/Combobox.js';

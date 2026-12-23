@@ -52,7 +52,7 @@ help text `.ris-field-help`; error text `.ris-field-error` + `data-invalid` on f
 | Checkbox | `label.ris-checkbox > input[type=checkbox]` | label = hit target (≥24px) |
 | Radio | `label.ris-radio > input[type=radio]` | diamond (rotated square); same hit target pattern |
 | Switch | `label.ris-switch > input[type=checkbox][role=switch]` | on = accent |
-| Slider | `input[type=range].ris-slider` | display live numeric value adjacent to label |
+| Slider | `input[type=range].ris-slider` | display live numeric value adjacent to label; for two ends use `<ris-range>` ([Instruments](#instruments-jsris-elementsjs)) |
 
 ## Tables `.ris-table`
 
@@ -117,23 +117,67 @@ Sortable `th`: `aria-sort="ascending|descending"`. Numeric cells: `num` class
 
 SVG, zero dependencies, RIS aesthetic (hard grid, neon stroke + glow, square markers,
 monospace labels). All animations respect `prefers-reduced-motion`.
-A chart is decorative: ALWAYS provide an adjacent textual or tabular alternative;
-`opts.label` becomes the summarizing `aria-label`.
-All charts support 100% real data Tactical HUD telemetry, interactive tactical scrubber
-(mouse hover, touch drag, keyboard arrows), and continuous 4.5s phosphor micro-sweep
-triggered on viewport scroll.
+`opts.label` names the chart. Screen readers also get a summary of the data (count, minimum, maximum,
+last value, missing readings) or your own `opts.summary`. When the reader needs every value, add a table.
+
+**Missing readings.** Pass `null` for a reading that is not there: the trace breaks, and the stretch is hatched where it is
+at least one pixel wide. The summary counts all of them.
+Never pass 0 or the last value instead. In `intraday`, `maxGap` (ms) also turns a silence between two readings
+into a gap; `start` and `end` (ms) set the visible window, or it goes from the first to the last reading. With no readings at all the chart writes `NO DATA` (`noDataLabel`).
+
+**Live data.** Call `RisCharts.update(el, data, opts)`, do not empty the element and draw again: focus and the
+inspected point would be lost. Options you leave out keep their value. An inspected point is announced again when its
+reading changes; a new summary waits up to five seconds while the chart has the focus.
+
+Line, bars and intraday have a scrubber: hover, touch drag, arrows, Page Up/Down, Home, End. Escape ends it.
+They call `onScrub(point | null)`; the other charts have no points to inspect. `wave` is decoration and has no summary.
+
+Common options: `width`, `height`, `autosize` (follow the container), `color`, `unit` or `format(value)`,
+`label`, `summary`, `noDataLabel`, `animate`.
 
 | Function | Purpose | Key Options |
 |---|---|---|
-| `RisCharts.line(el, points, opts)` | Time series (HR, weight…) with tactical scrubber | `unit`, `categories`, `color`, `area`, `gridX/Y`, `interactive`, `ambientSweep`, `animate` |
-| `RisCharts.bars(el, values, opts)` | Category counts with column focus overdrive & HUD callout | `unit`, `categories`, `color`, `highlight`, `gap`, `interactive`, `ambientSweep`, `animate` |
+| `RisCharts.line(el, points, opts)` | Time series (HR, weight…) with tactical scrubber | `min`, `max`, `categories`, `area`, `gridX/Y`, `interactive`, `ambientSweep` |
+| `RisCharts.bars(el, values, opts)` | Category counts with column focus overdrive & HUD callout | `categories`, `highlight`, `gap`, `interactive`, `ambientSweep` |
 | `RisCharts.spark(el, points)` | Inline 96×28 sparkline (compact, non-interactive) | same as line |
 | `RisCharts.gauge(el, value01, opts)` | Segmented HUD gauge with active breathing pulse | `segments`, `caption`, `unit`, `interactive` |
-| `RisCharts.wave(el, opts)` | Continuous animated EEG waveform (RAF) | `freq`, `amp`, `animate:false` for static |
+| `RisCharts.wave(el, opts)` | Decorative waveform, not data; stops off screen | `freq`, `amp`, `animate:false` for static |
 | `RisCharts.bands(el, bands, opts)` | EEG bands / animated horizontal bars | `[{name,value,color}]`, `animate` |
 | `RisCharts.eegWaveform(el, channels, opts)` | Multi-channel real-data EEG waveform (live EEG) | `[[v,…],…]`, `colors`, `width`, `height` |
-| `RisCharts.intraday(el, points, opts)` | Daily trend with baseline band, peak markers & HUD scrubber | `[{t,v}]`, `baseline:{median,lo,hi}`, `peakThreshold`, `unit`, `hourStep`, `color`, `interactive` |
+| `RisCharts.intraday(el, points, opts)` | Daily trend with baseline band, peak markers & HUD scrubber | `[{t,v}]`, `baseline:{median,lo,hi}`, `peakThreshold`, `maxGap`, `start`, `end`, `min`, `max`, `hourStep` |
+| `RisCharts.update(elOrSvg, data, opts)` | New data or options, in place | same options as the chart |
 | `RisCharts.replay(elOrSvg)` | Replays entrance animations on command | accepts SVG or container element |
+| `RisCharts.destroy(elOrSvg)` | Removes the chart, its timers and observers | |
+
+## Instruments (`js/ris-elements.js`)
+
+Custom elements for pages without React. They write ordinary RIS markup in the page, so the same CSS, themes
+and densities apply. Load `ris-advanced.css` too. In React use `LineChart`…, `RangeSlider`, `EventLanes`.
+
+```html
+<script src="js/ris-elements.js"></script>
+
+<ris-chart type="line" label="Heart rate" unit=" bpm" data="60, 62, , 64"></ris-chart>
+
+<ris-range label="Hours" min="0" max="24" value="8, 18" unit=" h" name-start="from" name-end="to"></ris-range>
+
+<ris-lanes label="Session" elapsed
+  lanes='[{"id":"cues","label":"Cues","events":[{"t":4000,"label":"Beep"},{"t":9000,"end":15000,"label":"Rest"}]}]'></ris-lanes>
+```
+
+| Element | Attributes | Properties | Events |
+|---|---|---|---|
+| `<ris-chart>` | `type` (`line`, `bars`, `spark`, `gauge`, `bands`, `eeg`, `wave`, `intraday`), `data`, `label`, `unit`, `color`, `min`, `max`, `start`, `end`, `baseline="lo, median, hi"`… | `data`, `options` | `ris-scrub` |
+| `<ris-range>` | `label`, `min`, `max`, `step`, `min-span`, `value`, `unit`, `ticks`, `history`, `name-start`, `name-end`, `disabled` | `value`, `options` (`format`, `endLabels`…) | `ris-change`, `ris-commit` |
+| `<ris-lanes>` | `label`, `lanes`, `start`, `end`, `now`, `elapsed`, `now-label`, `empty-label` | `lanes`, `options`, `selected` | `ris-select` |
+
+- **Change and commit.** `ris-change` follows the drag: use it to redraw. `ris-commit` comes once, on release: use
+  it to send a command, save or fetch. Escape during the drag goes back and does not commit.
+- **One window.** Give the range's value to the chart and to the lanes, both as `start` and `end`.
+- **Reset.** `value` in the markup is what a form reset goes back to, as in a native input.
+  `--ris-lanes-label` sets the width of the lane names, to line the two up (see `docs/index.html#instruments`).
+- **Events in words.** Tones (`neutral`, `accent`, `cyan`, `green`, `yellow`, `red`, `violet`) and shapes (`diamond`,
+  `square`, `triangle`, `tick`) help the eye; the `label` says what happened. It is read aloud and shown when selected.
 
 ## Noise, Density, Signal
 

@@ -227,7 +227,7 @@
 /* SVG Container enhancements */
 .ris-chart-interactive {
   cursor: crosshair;
-  touch-action: none;
+  touch-action: pan-y; /* a finger moves along the data, and still scrolls the page */
   outline: none;
 }
 .ris-chart-interactive:focus-visible {
@@ -419,6 +419,13 @@ svg.has-active-bar rect.ris-bar-col:not(:hover):not(.is-active) {
 .ris-btn--primary:hover { box-shadow: var(--_ambient, 0 0 20px var(--ris-accent-glow), inset 0 0 0 1px var(--ris-on-accent)); }
 
 @media (forced-colors: active) { .ris-deco, .ris-offset::before { display: none; } }
+/* SVG keeps its own colors in this mode, and they are chosen for another background */
+@media (forced-colors: active) {
+  svg.ris-chart text, rect.ris-bar-col { fill: CanvasText; }
+  svg.ris-chart :is(.ris-chart-trace, .ris-scrubber-line, .ris-scrubber-reticle) { stroke: CanvasText; }
+  .ris-scrubber-badge-bg { fill: Canvas; stroke: CanvasText; }
+  rect.ris-bar-col.is-active { fill: Highlight; }
+}
 @media (prefers-contrast: more) { .ris-deco, .ris-offset::before { display: none; } }
 
 /* ----------------------------------------------------------------------------

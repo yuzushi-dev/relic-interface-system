@@ -123,3 +123,114 @@ body > .ris-menu { z-index: 260; }
   .ris-combobox-option[aria-selected="true"]::after, .ris-tree-toggle::before { border-color: CanvasText; }
   .ris-tree-toggle[data-leaf]::before { background: CanvasText; }
 }
+
+/* ============================================================================
+   INSTRUMENTS — <ris-chart>, <ris-range>, <ris-lanes>, slider details
+   The markup is written by js/ris-elements.js or by the React components.
+   ========================================================================== */
+ris-chart, ris-range, ris-lanes { display: block; }
+.ris-range [hidden], .ris-lanes [hidden] { display: none; }
+
+/* Two-ended range. --_start and --_end are the ends, in percent of the track */
+.ris-range { display: grid; gap: 6px; min-width: 0; }
+.ris-range-control { position: relative; padding: 0 14px; cursor: pointer; touch-action: pan-y; user-select: none; }
+.ris-range-track {
+  position: relative; height: var(--ris-control-h, 36px); --_h: 6px;
+  background: linear-gradient(var(--ris-control-line) 0 0) center / 100% var(--_h) no-repeat;
+}
+.ris-range-track::before { content: ""; position: absolute; inset: calc(50% - var(--_h) / 2 + 1px) 1px; background: var(--ris-void); }
+.ris-range-fill { position: absolute; top: calc(50% - var(--_h) / 2); height: var(--_h); left: var(--_start); right: calc(100% - var(--_end)); background: var(--ris-accent-fill); cursor: grab; }
+.ris-range-input { position: absolute; top: 0; width: 24px; height: 100%; margin: 0 -12px; opacity: 0; pointer-events: none; }
+.ris-range-input:first-of-type, .ris-range-handle[data-end="start"] { left: var(--_start); }
+.ris-range-input:last-of-type, .ris-range-handle[data-end="end"] { left: var(--_end); }
+/* The ends stand outside the selection, so they never cover each other */
+.ris-range-handle { position: absolute; top: calc(50% - 11px); width: 12px; height: 22px; cursor: ew-resize; }
+.ris-range-handle[data-end="start"] { margin-left: -12px; }
+.ris-range-handle::before { content: ""; position: absolute; inset: 0; background: var(--ris-accent-fill); clip-path: polygon(0 0, 100% 0, 100% 100%, 6px 100%, 0 calc(100% - 6px)); }
+.ris-range-handle[data-end="end"]::before { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%); }
+.ris-range-input:focus-visible + .ris-range-handle { outline: 2px solid var(--ris-focus-ring); outline-offset: 2px; }
+.ris-range[data-active] .ris-range-control { cursor: grabbing; }
+.ris-range[data-active] .ris-range-handle::before { background: var(--ris-fg1); }
+.ris-range[data-disabled] .ris-range-control { cursor: not-allowed; opacity: 0.45; }
+.ris-range[data-disabled] :is(.ris-range-fill, .ris-range-handle) { cursor: inherit; }
+/* Readings behind the track: what is outside the selection steps back */
+/* The drawing keeps 6px free on each side: the readings line up with the track */
+.ris-range-history { position: relative; margin: 0 -6px -8px; pointer-events: none; }
+.ris-range-history::after {
+  content: ""; position: absolute; inset: 0 6px; opacity: 0.72;
+  background: linear-gradient(90deg, var(--ris-surface-1) var(--_start), transparent 0 var(--_end), var(--ris-surface-1) 0);
+}
+/* Labels under a track. --_f is the position from 0 to 1, --_inset the room the thumb needs at the ends */
+.ris-range-scale { --_inset: 14px; }
+.ris-slider-scale { --_inset: 7px; }
+[data-skin="cyber"]:not([data-theme="light"]) .ris-slider-scale { --_inset: 8px; }
+.ris-range-scale, .ris-slider-scale { position: relative; height: 22px; font-family: var(--ris-font-mono); font-size: var(--ris-text-xs); color: var(--ris-fg3); }
+:is(.ris-range-scale, .ris-slider-scale) > span { position: absolute; top: 0; left: calc(var(--_inset) + (100% - 2 * var(--_inset)) * var(--_f, 0)); padding-top: 6px; translate: -50% 0; white-space: nowrap; }
+:is(.ris-range-scale, .ris-slider-scale) > span::before { content: ""; position: absolute; top: 0; left: 50%; width: 1px; height: 5px; background: var(--ris-control-line); }
+:is(.ris-range-scale, .ris-slider-scale) > [data-edge="start"] { translate: 0 0; }
+:is(.ris-range-scale, .ris-slider-scale) > [data-edge="end"] { translate: -100% 0; }
+:is(.ris-range-scale, .ris-slider-scale) > [data-edge="start"]::before { left: 0; }
+:is(.ris-range-scale, .ris-slider-scale) > [data-edge="end"]::before { left: 100%; }
+:is(.ris-range-scale, .ris-slider-scale) > span[data-baseline]::before { width: 2px; height: 7px; background: var(--ris-accent); }
+:is(.ris-range-scale, .ris-slider-scale) > span[data-baseline] { color: var(--ris-accent); }
+/* Labels between the two ends show only if all of them fit; the marks stay. --_need is their length
+   in characters, and `ch` is the one of the monospaced font of the scale */
+.ris-range-scale, .ris-slider-scale { container-type: inline-size; }
+:is(.ris-range-scale, .ris-slider-scale) > :not([data-edge], [data-baseline]) { font-size: clamp(0px, calc((100cqi - var(--_need, 0) * 1ch) * 999), var(--ris-text-xs)); }
+.ris-slider-delta { color: var(--ris-fg2); }
+.ris-slider-history { pointer-events: none; }
+
+/* Event lanes. --_from and --_to are positions in percent of the window */
+.ris-lanes { --_label: var(--ris-lanes-label, clamp(64px, 18%, 132px)); --_row: max(28px, var(--ris-control-h-sm, 28px)); display: grid; gap: 6px; min-width: 0; }
+.ris-lanes-body { position: relative; }
+.ris-lanes-list { border: 1px solid var(--ris-line); background: var(--ris-surface-1); }
+.ris-lanes-row { display: grid; grid-template-columns: var(--_label) minmax(0, 1fr); min-height: var(--_row); }
+.ris-lanes-row + .ris-lanes-row { border-top: 1px solid var(--ris-line-faint); }
+.ris-lanes-label {
+  align-self: center; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--ris-font-mono); font-size: var(--ris-text-xs); color: var(--ris-fg2);
+}
+.ris-lanes-track { position: relative; overflow: clip; cursor: pointer; border-left: 1px solid var(--ris-line); background: linear-gradient(var(--ris-line) 0 0) center / 100% 1px no-repeat; }
+.ris-lanes-event { --_c: var(--ris-fg2); --_t: var(--ris-surface-3); position: absolute; left: var(--_from); top: 50%; width: 13px; height: 13px; margin: -6.5px; }
+.ris-lanes-event[data-tone="accent"] { --_c: var(--ris-accent); --_t: var(--ris-accent-glow); }
+.ris-lanes-event[data-tone="cyan"] { --_c: var(--ris-cyan); --_t: var(--ris-cyan-glow); }
+.ris-lanes-event[data-tone="green"] { --_c: var(--ris-green); --_t: var(--ris-green-glow); }
+.ris-lanes-event[data-tone="yellow"] { --_c: var(--ris-yellow); --_t: var(--ris-yellow-glow); }
+.ris-lanes-event[data-tone="red"] { --_c: var(--ris-red); --_t: var(--ris-red-glow); }
+.ris-lanes-event[data-tone="violet"] { --_c: var(--ris-violet); --_t: var(--ris-violet-glow); }
+.ris-lanes-event::before { content: ""; position: absolute; inset: 0; background: var(--_c); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.ris-lanes-event[data-shape="square"]::before { inset: 1.5px; clip-path: none; }
+.ris-lanes-event[data-shape="triangle"]::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.ris-lanes-event[data-shape="tick"]::before { inset: -2px 5px; clip-path: none; }
+.ris-lanes-event[data-shape="bar"] {
+  top: 4px; bottom: 4px; width: auto; height: auto; min-width: 4px; margin: 0; right: calc(100% - var(--_to));
+  container-type: inline-size; border: 1px solid var(--_c);
+  background: linear-gradient(var(--_t) 0 0), var(--ris-surface-1);
+}
+.ris-lanes-event[data-shape="bar"]::before { content: none; }
+.ris-lanes-event[data-before] { border-left-style: dashed; }
+.ris-lanes-event[data-after] { border-right-style: dashed; }
+.ris-lanes-event > span { display: block; padding: 0 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ris-font-mono); font-size: var(--ris-text-xs); line-height: calc(var(--_row) - 10px); color: var(--ris-fg1); }
+@container (max-width: 40px) { .ris-lanes-event > span { visibility: hidden; } }
+.ris-lanes-event[aria-selected="true"] { z-index: 1; outline: 2px solid var(--ris-fg1); outline-offset: 2px; }
+.ris-lanes-axis, .ris-lanes-over { position: relative; margin-left: calc(var(--_label) + 1px); }
+.ris-lanes-axis { height: 22px; overflow: clip; overflow-clip-margin: 8px; font-family: var(--ris-font-mono); font-size: var(--ris-text-xs); color: var(--ris-fg3); }
+.ris-lanes-axis > span { position: absolute; left: var(--_from); padding: 5px 0 0 5px; white-space: nowrap; }
+.ris-lanes-axis > span::before { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: var(--ris-control-line); }
+.ris-lanes-over { position: absolute; inset: 0 0 22px 0; pointer-events: none; }
+.ris-lanes-now { position: absolute; top: 0; bottom: 0; left: var(--_from); width: 1px; background: var(--ris-accent); }
+.ris-lanes-now > span { position: absolute; bottom: 100%; left: 0; padding: 1px 6px; font-family: var(--ris-font-mono); font-size: var(--ris-text-xs); white-space: nowrap; color: var(--ris-on-accent); background: var(--ris-accent-fill); }
+.ris-lanes-now[data-flip] > span { left: auto; right: 0; }
+.ris-lanes-body:has(.ris-lanes-now:not([hidden])) { margin-top: 20px; }
+.ris-lanes-readout { min-height: 1.5em; font-size: var(--ris-text-xs); color: var(--ris-fg2); overflow-wrap: anywhere; }
+
+@media (forced-colors: active) {
+  .ris-range-fill, .ris-range-handle::before, .ris-lanes-now { background: Highlight; forced-color-adjust: none; }
+  .ris-range-track, .ris-lanes-event::before, .ris-lanes-axis > span::before,
+  :is(.ris-range-scale, .ris-slider-scale) > span::before { background: CanvasText; forced-color-adjust: none; }
+  .ris-range-track { background: linear-gradient(CanvasText 0 0) center / 100% var(--_h) no-repeat; }
+  .ris-range-track::before { background: Canvas; forced-color-adjust: none; }
+  .ris-range-history::after { background: none; }
+  .ris-lanes-event[aria-selected="true"] { outline-color: Highlight; }
+  .ris-lanes-now > span { color: HighlightText; background: Highlight; }
+}

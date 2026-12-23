@@ -235,12 +235,12 @@
 }
 
 /* Slider */
-[data-skin="cyber"]:not([data-theme="light"]) .ris-slider { height: 10px; border-color: var(--ris-red-line); }
+[data-skin="cyber"]:not([data-theme="light"]) .ris-slider { --_track: 10px; --_thumb: 22px; --_edge: var(--ris-red-line); }
 [data-skin="cyber"]:not([data-theme="light"]) .ris-slider::-webkit-slider-thumb {
-  width: 16px; height: 22px; box-shadow: 0 0 10px var(--ris-accent-glow);
+  width: 16px; box-shadow: 0 0 10px var(--ris-accent-glow);
 }
 [data-skin="cyber"]:not([data-theme="light"]) .ris-slider::-moz-range-thumb {
-  width: 16px; height: 22px; box-shadow: 0 0 10px var(--ris-accent-glow);
+  width: 16px; box-shadow: 0 0 10px var(--ris-accent-glow);
 }
 
 /* Progress bar */

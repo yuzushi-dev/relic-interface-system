@@ -214,7 +214,7 @@
 
 <header class="ris-topbar">
   <a href="index.html" class="ris-eyebrow" style="color:var(--ris-accent);white-space:nowrap;text-decoration:none">RELIC INTERFACE SYSTEM</a>
-  <span class="ris-chip" style="white-space:nowrap">v2.10.0</span>
+  <span class="ris-chip" style="white-space:nowrap">v2.11.0</span>
   <span class="spacer"></span>
   <label class="ris-field" style="flex-direction:row;align-items:center;gap:6px;margin:0">
     <span class="ris-label" style="margin:0">Brand</span>
@@ -765,7 +765,7 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
 
   <section class="spec-section">
     <h2 class="ris-h2">Charts</h2>
-    <span class="ris-eyebrow">js/ris-charts.js · SVG, zero dependencies · neon glow · Tactical HUD Scrubber (hover/touch or keyboard arrows) · phosphor micro-sweep · 100% real data</span>
+    <span class="ris-eyebrow">js/ris-charts.js · SVG, zero dependencies · neon glow · scrubber with pointer, touch or arrow keys · missing readings stay gaps · the figures on this page are samples</span>
     <div style="display:flex; gap:10px; margin-bottom:14px; align-items:center; flex-wrap:wrap;">
       <button class="ris-btn ris-btn--secondary ris-btn--sm" id="btn-replay-charts">
         <svg class="ris-icon"><use href="#ris-refresh"></use></svg>
@@ -773,14 +773,14 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
       </button>
       <button class="ris-btn ris-btn--secondary ris-btn--sm" id="btn-stream-charts">
         <svg class="ris-icon"><use href="#ris-pulse"></use></svg>
-        <span id="txt-stream-charts">Start Live Telemetry Stream</span>
+        <span id="txt-stream-charts">Start Simulated Stream</span>
       </button>
       <span class="ris-mono" style="font-size:11px; color:var(--ris-fg-meta)">Continuous 4.5s phosphor sweep · entry animation on viewport scroll</span>
     </div>
     <div class="ris-grid ris-grid--2">
       <div class="ris-panel"><div class="ris-panel-head"><span class="ris-label">HR · 7 Days</span><span class="ris-chip ris-chip--cyan">line</span></div><div class="ris-panel-body" id="ch-line"></div></div>
       <div class="ris-panel"><div class="ris-panel-head"><span class="ris-label">Steps · Weekly</span><span class="ris-chip ris-chip--accent">bars</span></div><div class="ris-panel-body" id="ch-bars"></div></div>
-      <div class="ris-panel"><div class="ris-panel-head"><span class="ris-label">Live EEG</span><span class="ris-chip ris-chip--violet">wave</span></div><div class="ris-panel-body" id="ch-wave"></div></div>
+      <div class="ris-panel"><div class="ris-panel-head"><span class="ris-label">EEG · Decorative</span><span class="ris-chip ris-chip--violet">wave</span></div><div class="ris-panel-body" id="ch-wave"></div></div>
       <div class="ris-panel"><div class="ris-panel-head"><span class="ris-label">EEG Bands</span><span class="ris-chip ris-chip--violet">bands</span></div><div class="ris-panel-body" id="ch-bands"></div></div>
       <div class="ris-panel"><div class="ris-panel-head"><span class="ris-label">Stress · Today</span><span class="ris-chip ris-chip--cyan">intraday</span></div><div class="ris-panel-body" id="ch-intraday"></div></div>
     </div>
@@ -788,6 +788,21 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
       <span class="ris-mono">sparkline:</span><span id="ch-spark" style="width:96px"></span>
       <span class="ris-mono">gauge:</span><span id="ch-gauge" style="width:120px"></span>
     </div>
+  </section>
+
+  <section class="spec-section" id="instruments">
+    <h2 class="ris-h2">Instruments</h2>
+    <span class="ris-eyebrow">js/ris-elements.js · &lt;ris-chart&gt; · &lt;ris-lanes&gt; · &lt;ris-range&gt; · no framework needed · sample data</span>
+    <div class="ris-panel" style="--ris-lanes-label:92px">
+      <div class="ris-panel-head"><span class="ris-label">Night · Sample</span></div>
+      <div class="ris-panel-body ris-stack">
+        <!-- 92px of lane names, less the 6px a chart keeps free on each side -->
+        <div style="margin:0 -6px 0 calc(var(--ris-lanes-label) - 5px)"><ris-chart id="inst-hr" type="intraday" label="Heart rate, sample night" unit=" bpm"></ris-chart></div>
+        <ris-lanes id="inst-lanes" label="Events of the sample night"></ris-lanes>
+        <ris-range id="inst-range" label="Visible window" min="0" max="480" step="5" min-span="30" value="60,360" ticks="5"></ris-range>
+      </div>
+    </div>
+    <p class="ris-small" style="margin-top:14px">Drag an end, or the selection to move it whole. Escape cancels the drag. In the lanes, arrow keys move between events. The hatched stretch has no readings: the sensor was off, so nothing is drawn there.</p>
   </section>
 
   <section class="spec-section">
@@ -998,22 +1013,23 @@ LOAD 0x8D0012:44 · REL 6fed4000</div>
 </aside>
 
 <script src="js/ris-charts.js"></script>
+<script src="js/ris-elements.js"></script>
 <script>
 const root = document.documentElement;
 
 /* Charts demo */
 RisCharts.line(document.getElementById('ch-line'),
-  [62,58,64,61,57,55,59,63,60,56,54,58,61,57], { label: '7-day HR, mean 59 bpm', unit: ' bpm' });
+  [62,58,64,61,57,null,null,63,60,56,54,58,61,57], { label: '7-day HR', unit: ' bpm', autosize: true });
 RisCharts.bars(document.getElementById('ch-bars'),
-  [6400,8200,5100,9800,7400,11200,8412], { label: 'Steps weekly', highlight: 6, unit: ' steps', categories: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] });
-RisCharts.wave(document.getElementById('ch-wave'), { label: 'Live EEG (demo)' });
+  [6400,8200,5100,9800,7400,11200,8412], { label: 'Steps weekly', highlight: 6, autosize: true, unit: ' steps', categories: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] });
+RisCharts.wave(document.getElementById('ch-wave'), { label: 'Decorative EEG trace', autosize: true });
 RisCharts.bands(document.getElementById('ch-bands'), [
   { name: 'delta', value: 0.34, color: 'var(--ris-cyan)' },
   { name: 'theta', value: 0.48, color: 'var(--ris-green)' },
   { name: 'alpha', value: 0.82, color: 'var(--ris-violet)' },
   { name: 'beta',  value: 0.41, color: 'var(--ris-magenta)' },
   { name: 'gamma', value: 0.22, color: 'var(--ris-orange)' },
-], { label: 'EEG Bands: dominant alpha 0.82' });
+], { label: 'EEG Bands: dominant alpha 0.82', autosize: true });
 /* intraday: daily trend with baseline band + peak markers */
 (function () {
   const day = new Date(); day.setHours(0, 0, 0, 0);
@@ -1027,7 +1043,7 @@ RisCharts.bands(document.getElementById('ch-bands'), [
   }
   RisCharts.intraday(document.getElementById('ch-intraday'), pts, {
     baseline: { median: 36, lo: 30, hi: 48 }, peakThreshold: 55, unit: ' pts',
-    label: 'Stress today, afternoon peaks 12-16',
+    label: 'Stress today, afternoon peaks 12-16', autosize: true,
   });
 })();
 RisCharts.spark(document.getElementById('ch-spark'), [3,5,4,7,6,9,8,11]);
@@ -1036,13 +1052,13 @@ RisCharts.gauge(document.getElementById('ch-gauge'), 0.68, { caption: 'BATT' });
 /* Charts interactive controls: replay & live telemetry stream */
 const replayBtn = document.getElementById('btn-replay-charts');
 if (replayBtn) {
-  replayBtn.onclick = () => RisCharts.replay(document.querySelector('.ris-grid--2'));
+  replayBtn.onclick = () => RisCharts.replay(replayBtn.closest('section'));
 }
 
 const streamBtn = document.getElementById('btn-stream-charts');
 const streamTxt = document.getElementById('txt-stream-charts');
 let streamTimer = null;
-let hrPoints = [62,58,64,61,57,55,59,63,60,56,54,58,61,57];
+let hrPoints = [62,58,64,61,57,null,null,63,60,56,54,58,61,57];
 const hrLineEl = document.getElementById('ch-line');
 
 if (streamBtn) {
@@ -1050,10 +1066,10 @@ if (streamBtn) {
     if (streamTimer) {
       clearInterval(streamTimer);
       streamTimer = null;
-      streamTxt.textContent = 'Start Live Telemetry Stream';
+      streamTxt.textContent = 'Start Simulated Stream';
       streamBtn.classList.remove('ris-btn--primary');
     } else {
-      streamTxt.textContent = 'Stop Live Stream';
+      streamTxt.textContent = 'Stop Simulated Stream';
       streamBtn.classList.add('ris-btn--primary');
       streamTimer = setInterval(() => {
         const last = hrPoints[hrPoints.length - 1];
@@ -1061,16 +1077,49 @@ if (streamBtn) {
         const next = Math.max(52, Math.min(92, last + delta));
         hrPoints.push(next);
         if (hrPoints.length > 20) hrPoints.shift();
-        hrLineEl.innerHTML = '';
-        RisCharts.line(hrLineEl, hrPoints, {
-          label: `Live HR, latest ${next} bpm`,
-          unit: ' bpm',
-          animate: false
-        });
+        // In place: focus and the inspected point stay where they are
+        RisCharts.update(hrLineEl, hrPoints, { label: 'Simulated heart rate' });
       }, 1200);
     }
   };
 }
+
+/* Instruments: one window over a chart and the lanes */
+(function () {
+  const MIN = 60000;
+  const night = new Date(2026, 0, 5, 22).getTime();
+  const at = (minute) => night + minute * MIN;
+  const clock = (minute) => new Date(at(minute)).toTimeString().slice(0, 5);
+  const readings = Array.from({ length: 481 }, (_, m) => ({
+    t: at(m),
+    v: m > 200 && m < 236 ? null : Math.round(57 + 5 * Math.sin(m / 45) + 3 * Math.sin(m / 9)),
+  }));
+  const chart = document.getElementById('inst-hr');
+  const lanes = document.getElementById('inst-lanes');
+  const range = document.getElementById('inst-range');
+  lanes.lanes = [
+    { id: 'sleep', label: 'Sleep', events: [
+      { t: at(35), end: at(150), label: 'Deep', tone: 'violet' },
+      { t: at(150), end: at(200), label: 'REM', tone: 'cyan' },
+      { t: at(236), end: at(330), label: 'Light' },
+      { t: at(330), end: at(338), label: 'Awake', tone: 'yellow' },
+      { t: at(338), end: at(460), label: 'REM', tone: 'cyan' },
+    ] },
+    { id: 'sensor', label: 'Sensor', events: [
+      { t: at(200), label: 'Signal lost', tone: 'red', shape: 'triangle' },
+      { t: at(236), label: 'Signal back', tone: 'green', shape: 'square' },
+    ] },
+    { id: 'notes', label: 'Notes', events: [{ t: at(95), label: 'Turned over' }, { t: at(334), label: 'Drank water' }] },
+  ];
+  function show([from, to]) {
+    chart.options = { start: at(from), end: at(to) };
+    lanes.options = { start: at(from), end: at(to) };
+  }
+  chart.data = readings;
+  range.options = { format: clock, history: readings.map((r) => r.v) };
+  range.addEventListener('ris-change', (e) => show(e.detail));
+  show(range.value);
+})();
 
 /* Drawer + dropzone demo */
 const drawer = document.getElementById('drawer'), drawerBd = document.getElementById('drawer-bd');

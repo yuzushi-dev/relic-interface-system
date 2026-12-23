@@ -1,6 +1,6 @@
 {
   "name": "@relic-ui/react",
-  "version": "2.10.0",
+  "version": "2.11.0",
   "description": "Tactical cyber React + TypeScript UI Kit for Relic Interface System (RIS v2). Fully typed, WCAG 2.2 AA compliant, tactical zero-reflow motion.",
   "author": "Relic Interface System Team",
   "license": "MIT",
@@ -13,6 +13,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./elements": {
+      "types": "./dist/core/elements.d.ts",
+      "import": "./dist/core/elements.js",
+      "default": "./dist/core/elements.js"
     },
     "./styles.css": "./styles.css"
   },
@@ -43,6 +48,7 @@
     "@testing-library/user-event": "^14.6.15",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
+    "esbuild": "^0.28.2",
     "jsdom": "^26.1.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

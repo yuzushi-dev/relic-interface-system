@@ -2,7 +2,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  [ // RELIC INTERFACE SYSTEM · SYSTEM ARMED · v2.10.0 // ]   │
+│  [ // RELIC INTERFACE SYSTEM · SYSTEM ARMED · v2.11.0 // ]   │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -169,7 +169,8 @@ Everything you need to ship a forensic dashboard or hardware workbench:
 | **Forms & Data Entry** | Inputs, `Combobox`, `DatePicker`, `RadioGroup`, `Slider`, `Dropzone` (React) | Full keyboard patterns, errors in words, 3 densities |
 | **Navigation & Menus** | `Menu`, `CommandPalette`, `Tree`, `Stepper`, `Pagination`, `Breadcrumb` (React) | ARIA APG behaviour, axe-tested |
 | **Noise & Signal** | `data-noise`, `data-density`, `data-signal` | Decoration on a dial; interference that always comes with a written state |
-| **Interactive Charts** | `RisCharts.line`, `.bars`, `.gauge`, `.intraday`, `.eegWaveform` | Scrubbers with keyboard `Arrow` control, delta badges, peak threshold warnings |
+| **Interactive Charts** | `RisCharts.line`, `.bars`, `.gauge`, `.intraday`, `.eegWaveform` | Scrubbers with keyboard `Arrow` control, gaps for missing readings, updates in place |
+| **Instruments** | `<ris-chart>`, `<ris-range>`, `<ris-lanes>`; `RangeSlider`, `EventLanes` (React) | Two-ended range and event lanes on one time axis; a drag commits on release, Escape cancels it |
 | **Icons** | `icons/ris-icons.svg` | 132 unified technical SVG glyphs (based on Tabler Icons, MIT) |
 
 ---

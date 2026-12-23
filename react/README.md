@@ -1,9 +1,9 @@
-# @relic-ui/react (v2.10.0)
+# @relic-ui/react (v2.11.0)
 
 > **Tactical Cyber React + TypeScript UI Kit for Relic Interface System (RIS v2)**.
 > Built for high-density forensic instruments, biometric telemetry, and cyberpunk operational HUDs.
 
-[![Version](https://img.shields.io/badge/version-2.10.0-e6a23c.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-2.11.0-e6a23c.svg)](package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-6fb3c9.svg)](tsconfig.json)
 [![WCAG](https://img.shields.io/badge/WCAG-2.2_AA-5fae84.svg)](GUIDELINES.md)
 [![Motion](https://img.shields.io/badge/Motion-Zero_Reflow-d45565.svg)](GUIDELINES.md)
@@ -462,11 +462,13 @@ import { Chip, Badge, TelemetryPill, Kpi } from '@relic-ui/react';
 
 ---
 
-### 10. `Charts` (`LineChart`, `BarChart`, `GaugeChart`, `Sparkline`, `EegWaveform`)
+### 10. `Charts` (`LineChart`, `BarChart`, `IntradayChart`, `GaugeChart`, `BandsChart`, `Sparkline`, `EegWaveform`)
 Native SVG visualizers adhering to RIS telemetry principles:
 - **ResizeObserver**: Automatically adapts to container width dynamically.
 - **Scrubbing Callbacks**: Real-time `onScrub({ index, value, category, x, y })` callbacks for cross-component HUD sync.
 - **Zero Dependencies**: Self-contained SVG engine without external chart libraries.
+- **Missing readings**: Pass `null`: the trace breaks and the stretch is hatched. Zero is a reading, not a hole.
+- **Live data**: New props redraw the same element, so keyboard focus and the inspected point stay.
 - **Auto-Cleanup**: Disconnects observers, listeners, and cleans DOM nodes on unmount.
 
 ```tsx
@@ -527,11 +529,35 @@ import {
 <Combobox label="Location" options={[{ value: 'n', label: 'North' }]} clearable onChange={setPlace} />
 <DatePicker label="Session date" min="2026-01-01" onChange={setDate} />   {/* ISO strings, no time zone shift */}
 <RadioGroup legend="Sync" options={[{ value: 'auto', label: 'Every 3 hours' }]} defaultValue="auto" />
-<Slider label="Threshold" min={60} max={200} formatValue={(v) => `${v} bpm`} />
+<Slider label="Threshold" min={60} max={200} formatValue={(v) => `${v} bpm`} baseline={120} onCommit={save} />
+<RangeSlider label="Hours" max={24} defaultValue={[8, 18]} minSpan={1} names={['from', 'to']} onCommit={filter} />
 <Dropzone label="Drop a recording" hint="CSV, max 2 MB" accept=".csv" maxSize={2e6} onFiles={upload} onReject={explain} />
 ```
 
 All of them work controlled (`value`) or uncontrolled (`defaultValue`), except `Dropzone`, which only reports files.
+
+`Slider` and `RangeSlider` call `onChange` while the value moves and `onCommit` once, on release. Send commands and requests from `onCommit`. Escape during a drag goes back to the starting value and commits nothing. When the parent controls `value`, `onCommit` comes after the next render with the value the parent accepted; if it refused the change or removed the control, `onCommit` is not called.
+
+### 12. Events on a time axis
+
+```tsx
+const [window, setWindow] = useState<RangeValue>([start, end]);
+
+<IntradayChart label="Heart rate" points={readings} start={window[0]} end={window[1]} maxGap={15 * 60_000} />
+<EventLanes
+  label="Night"
+  start={window[0]}
+  end={window[1]}
+  lanes={[
+    { id: 'sleep', label: 'Sleep', events: [{ t: start, end: start + 5_400_000, label: 'Deep', tone: 'violet' }] },
+    { id: 'sensor', label: 'Sensor', events: [{ t: start + 7_200_000, label: 'Signal lost', tone: 'red', shape: 'triangle' }] },
+  ]}
+  onSelect={(selection) => setSelected(selection?.event)}
+/>
+<RangeSlider label="Visible window" min={start} max={end} step={60_000} minSpan={1_800_000} value={window} onChange={setWindow} format={clock} history={overview} />
+```
+
+Without React, the same instruments are the custom elements `<ris-chart>`, `<ris-range>` and `<ris-lanes>`: load `js/ris-elements.js`, or call `defineRisElements()` from `@relic-ui/react/elements`.
 
 ### 12. Popups and commands
 

@@ -1,5 +1,30 @@
 # Changelog — RIS
 
+## 2.11.0 — 2026-12-23
+
+**Migration**
+- A chart no longer draws a missing reading as zero. `null`, `undefined`, `NaN` and empty strings break the trace, are hatched where the stretch is wide enough to see, and are counted in the summary for screen readers. If you replaced missing readings with 0 yourself, pass `null` instead.
+- React charts now look like the ones of `js/ris-charts.js`: there were two engines and `BarChart` and `GaugeChart` had drifted apart. `format` replaces `unit` instead of being added to it, and values are no longer written with Italian separators.
+- `IntradayChart` and `RisCharts.intraday` mark peaks only with `peakThreshold` or `baseline`. Before, the highest reading of any day was a "PEAK ALERT".
+- React `BarChart` names a bar without a category `BAR #01`, not `BAR: #01`. It is the `category` of `onScrub`.
+- The `.ris-slider` element is now at least 24px high, to be easier to hit, and its track is drawn inside it. If you styled its `height` or `background`, set `--_track` and `--_thumb`, or style the track pseudo-elements.
+- An empty chart writes "NO DATA". Set another text with `noDataLabel`.
+
+**Instruments**
+- `RangeSlider` / `<ris-range>`: two ends on one track, over a value or over time. Drag an end or the whole selection, or click. `minSpan` sets the shortest selection, `history` draws the readings behind the track. The ends are native inputs, so keyboard, screen readers and forms work.
+- `EventLanes` / `<ris-lanes>`: what happened and when, on parallel tracks with one time axis. Instants, durations, playhead, clock or elapsed time. Each event is also written in words.
+- `Slider`: `onCommit` is called once, on release. Escape during a drag goes back to the starting value, without closing the dialog around it. Disabling it during a drag cancels the drag. Optional `ticks`, `baseline` and `history`.
+- `js/ris-elements.js`: `<ris-chart>`, `<ris-range>` and `<ris-lanes>` for pages without React. In React projects, `@relic-ui/react/elements` exports `defineRisElements()`.
+
+**Charts**
+- `RisCharts.update(el, data, options)` redraws in place: the element, keyboard focus and inspected point stay. React charts do the same when their props change.
+- New in React: `IntradayChart`, `BandsChart`. New options: `min`, `max`, `summary`, `noDataLabel`, `maxGap`, `start` and `end` (intraday), `format` on `GaugeChart`.
+- Long recordings are thinned to the width of the drawing and keep every peak and every break. 200,000 points used to throw.
+- Inspected charts are announced as a slider, with the reading as its value. Before, the value was set on a role that does not support it.
+- `RisCharts.wave` stops while it is off screen. Vertical swipes on a chart scroll the page.
+- React: `animate` works, and an inline `format` or `onScrub` no longer redraws the chart on every render.
+- Charts are legible with forced colors.
+
 ## 2.10.0 — 2026-12-22
 
 **Motion**
